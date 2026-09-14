@@ -42,6 +42,10 @@ Thumbs.db
 coverage/
 *.lcov
 
+# Git backup folders (from subproject .git rename)
+.git_bak/
+**/.git_bak/
+
 # Large model files (>100MB, exceed GitHub limit)
 *.joblib
 
