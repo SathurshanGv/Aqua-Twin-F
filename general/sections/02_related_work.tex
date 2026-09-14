@@ -1,0 +1,37 @@
+\section{Related Work}
+
+\subsection{IoT Water Quality Monitoring in Aquaculture}
+
+IoT-based water quality monitoring has been an active research area for over a decade. Early systems used Arduino or Raspberry Pi boards with multiple analog sensors to collect pH, temperature, turbidity, and DO data, transmitting them via WiFi, LoRa, or cellular networks \cite{chowdury2019, lambrou2014, kodali2020, chen2020}. Cloud platforms such as Firebase and ThingsBoard have been used to store, analyze, and visualize sensor data \cite{rahman2021, wang2020}, improving accessibility and scalability. However, these systems often depend on stable internet connections---unreliable in rural coastal regions---and still rely on physical DO probes, which remain the dominant cost factor and maintenance burden. Kodali and Yerroju \cite{kodali2020} proposed an IoT-based smart aquaculture system, but it lacked predictive analytics and was not designed for multi-species IMTA farms.
+
+\subsection{Machine Learning and Virtual Sensors}
+
+The concept of virtual sensors (also called soft sensors)---using ML models to infer a hard-to-measure variable from easily measured proxies---is well-established in industrial process control \cite{kadlec2009} but has not been widely explored in aquaculture. Ha et al. \cite{ha2020} demonstrated neural-network-based DO prediction in recirculating aquaculture systems, but their approach required multiple variables and was not evaluated in a tropical deployment context. Machine learning techniques including decision trees, regression, and ensemble algorithms have been applied to detect water quality anomalies and predict fish mortality risks \cite{rajesh2020, islam2021, mlreview2023}. Huang and Khabusi \cite{huang2024} applied IoT sensors and ML models (Random Forest, SVM) to predict algal blooms, achieving over 85\% accuracy in large-scale single-species farms. However, these models require large datasets and computational resources, limiting adoption by small-scale farmers.
+
+\subsection{Digital Twins, Fish Behavior, and Commercial Systems}
+
+Digital twins---virtual replicas of physical systems that synchronize in real time---have been applied to manufacturing and aerospace \cite{tao2018} and are emerging in agriculture and aquaculture \cite{shukla2024}, though most work focuses on visualization rather than closed-loop advisory. An IEEE study \cite{fishbehavior2022} proposed AI-based fish behavior monitoring using underwater cameras and computer vision, but it required high computational power and stable connectivity, limiting rural applicability. Commercial IoT kits provide monitoring and dashboards but often monitor only temperature and pH, are expensive, lack predictive analytics, and do not support local languages \cite{ahmed2020, hossain2021}.
+
+\subsection{Research Gap}
+
+Existing systems suffer from high costs, limited parameter coverage, lack of predictive early-warning, no multilingual support, and dependence on stable connectivity. Most are designed for single-species or industrial-scale farms and are unsuitable for small-scale multi-species IMTA farms. Table~\ref{tab:gap} summarizes the gap between existing work and AquaTwin.
+
+\begin{table}[!t]
+\caption{Comparison of AquaTwin with Existing Approaches}
+\label{tab:gap}
+\centering
+\small
+\begin{tabular}{@{}p{1.8cm}p{0.6cm}p{0.6cm}p{0.6cm}p{0.6cm}p{0.6cm}p{0.6cm}@{}}
+\toprule
+\textbf{Approach} & \textbf{Low\newline Cost} & \textbf{Virt.\newline DO} & \textbf{Pred.} & \textbf{Multi.} & \textbf{Multi.\newline Lang.} & \textbf{SMS} \\
+\midrule
+Commercial & No & N/A & No & No & No & No \\
+IoT mon.\ \cite{chowdury2019} & Yes & No & No & No & No & No \\
+Cloud \cite{rahman2021} & Part. & No & No & No & No & No \\
+Soft sens.\ \cite{kadlec2009} & Yes & Lim. & No & No & No & No \\
+RAS DO \cite{ha2020} & Part. & Yes & No & No & No & No \\
+Fish beh.\ \cite{fishbehavior2022} & No & No & Yes & No & No & No \\
+\textbf{AquaTwin} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} \\
+\bottomrule
+\end{tabular}
+\end{table}

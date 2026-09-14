@@ -1,0 +1,124 @@
+export type RiskLevel = 'low' | 'medium' | 'high' | 'critical';
+
+export interface User {
+  uid?: string;
+  email: string;
+  passwordHash?: string;
+  displayName?: string;
+  role: 'farmer' | 'trainer' | 'admin';
+  farmId?: string;
+  phone?: string;
+  profileImageUrl?: string;
+  notificationPrefs?: {
+    sms: boolean;
+    email: boolean;
+  };
+  createdAt: Date;
+}
+
+export interface PondState {
+  pondId: string;
+  farmId: string;
+  timestamp: Date;
+  ph: number;
+  temperature: number;
+  dissolvedOxygen: number;
+  ammonia: number;
+  nitrite: number;
+  turbidity: number;
+  salinity?: number;
+  fishCount?: number;
+  feedRate?: number;
+  imageUrls?: string[];
+}
+
+export interface ScenarioAdjustment {
+  stationId?: string;
+  speciesKey?: string;
+  feedingRatePercentChange?: number;
+  aerationHoursChange?: number;
+  stockDensityPercentChange?: number;
+  temperatureOffsetCelsius?: number;
+  turbidityOffsetNTU?: number;
+}
+
+export interface ScenarioInput {
+  scenarioId?: string;
+  farmId: string;
+  pondId: string;
+  adjustments: Partial<PondState>;
+  durationHours: number;
+  notes?: string;
+  createdBy: string;
+}
+
+export interface ProjectedEffect {
+  direction: 'increase' | 'decrease' | 'stable';
+  magnitudePercent: number;
+  rationale: string;
+}
+
+export interface ScenarioResult {
+  scenarioId: string;
+  baseState?: Partial<PondState>;
+  predictedState: Partial<PondState>;
+  riskLevel: RiskLevel;
+  confidence: number;
+  recommendation: string;
+  projectedEffects?: Record<string, ProjectedEffect>;
+  createdAt: Date;
+  speciesKey?: string;
+}
+
+export interface AdvisorResponse {
+  advice: string;
+  riskLevel: RiskLevel;
+  actionItems: string[];
+  confidence: number;
+}
+
+export interface FarmReadiness {
+  farmId: string;
+  score: number;
+  metrics: {
+    ph: number;
+    temperature: number;
+    dissolvedOxygen: number;
+    ammonia: number;
+  };
+  riskFactors: {
+    phRisk: RiskLevel;
+    oxygenRisk: RiskLevel;
+    ammoniaRisk: RiskLevel;
+    temperatureRisk: RiskLevel;
+    turbidityRisk?: RiskLevel;
+    nitriteRisk?: RiskLevel;
+    overall: RiskLevel;
+  };
+  calculatedAt: Date;
+}
+
+export interface TrainingSession {
+  sessionId: string;
+  userId: string;
+  scenarioId: string;
+  title?: string;
+  score: number;
+  durationMinutes: number;
+  speciesKey?: string;
+  riskLevel?: RiskLevel;
+  source?: string;
+  completedAt: Date;
+}
+
+export interface TrainingStats {
+  totalSessions: number;
+  avgScore: number;
+  bestScore: number;
+  totalMinutes: number;
+}
+
+export interface ApiError extends Error {
+  statusCode?: number;
+  isOperational?: boolean;
+}

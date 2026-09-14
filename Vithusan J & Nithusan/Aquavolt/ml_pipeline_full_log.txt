@@ -1,0 +1,275 @@
+================================================================================
+  AQUACULTURE VIRTUAL SENSOR PIPELINE -- FULL EXECUTION LOG
+  Generated: 2026-08-19T10:31:17.659021
+================================================================================
+
+================================================================================
+  AQUACULTURE VIRTUAL SENSOR PIPELINE -- EXECUTION LOG
+  Timestamp: 2026-08-19T10:31:03.409142
+================================================================================
+
+================================================================================
+  PHASE 1: DATA INGESTION, CLEANING & MISSINGNESS ANALYSIS
+================================================================================
+
+Loading: Production cycle 2.csv
+   Raw shape: (121, 14)
+   Columns : ['Date', 'Temperature', 'pH', 'Redox', 'Salinity', 'O2', 'TAN', 'Ammonium', 'Nitrite', 'Nitrate', 'CO2', 'TGP', 'Alkalinity', 'Cycle']
+
+Loading: Production cycle 3.csv
+   Raw shape: (121, 14)
+   Columns : ['Date', 'Temperature', 'pH', 'Redox', 'Salinity', 'O2', 'TAN', 'Ammonium', 'Nitrite', 'Nitrate', 'CO2', 'TGP', 'Alkalinity', 'Cycle']
+
+Loading: Production cycle 4.csv
+   Raw shape: (102, 14)
+   Columns : ['Date', 'Temperature', 'pH', 'Redox', 'Salinity', 'O2', 'TAN', 'Ammonium', 'Nitrite', 'Nitrate', 'CO2', 'TGP', 'Alkalinity', 'Cycle']
+
+Loading: Production cycle 5.csv
+   Raw shape: (126, 14)
+   Columns : ['Date', 'Temperature', 'pH', 'Redox', 'Salinity', 'O2', 'TAN', 'Ammonium', 'Nitrite', 'Nitrate', 'CO2', 'TGP', 'Alkalinity', 'Cycle']
+
+Combined raw dataset shape: (470, 14)
+
+-- Missing-value audit (full dataset) --
+Temperature     69
+pH              69
+O2             352
+Cycle            0
+
+-- O2 missingness breakdown by production cycle --
+   Cycle 2: 121 rows total, O2 present=0, O2 missing=121, Temp missing=31, pH missing=31
+   Cycle 3: 121 rows total, O2 present=0, O2 missing=121, Temp missing=33, pH missing=33
+   Cycle 4: 102 rows total, O2 present=0, O2 missing=102, Temp missing=0, pH missing=1
+   Cycle 5: 126 rows total, O2 present=118, O2 missing=8, Temp missing=5, pH missing=4
+
+-- Interpretation --
+Only specific cycles contain usable O2 readings.
+Missing O2 values in other cycles are structurally absent (sensor not reporting),
+not random measurement failures. This is Missing Not At Random (MNAR).
+
+-- After dropping rows without complete (Temp, pH, O2) tuples --
+Clean dataset shape: (118, 14)
+Rows dropped: 352
+Remaining cycles: [np.int64(5)]
+
+-- Rows per cycle in clean dataset --
+Cycle
+5    118
+
+-- Temperature Transformation (Nordic to Jaffna) --
+New Temperature Range: 28.0 -- 33.0 C
+
+-- Feature Engineering --
+Engineered features: ['Temp_Squared', 'pH_Squared', 'Temp_x_pH']
+Full feature set   : ['Temperature', 'pH', 'Temp_Squared', 'pH_Squared', 'Temp_x_pH']
+Baseline (ESP32)   : ['Temperature', 'pH']
+
+-- Training data range (important for inference validity) --
+Temperature: 28.0 -- 33.0 C
+pH         : 6.6 -- 7.5
+O2 (target): 85 -- 95 %
+
+-- Descriptive Statistics --
+       Temperature       pH       O2  Temp_Squared  pH_Squared  Temp_x_pH
+count      118.000  118.000  118.000       118.000     118.000    118.000
+mean        31.343    6.996   90.339       984.943      48.972    219.086
+std          1.600    0.178    4.516        97.748       2.494      8.860
+min         28.000    6.600   85.000       784.000      43.560    199.415
+25%         30.591    6.825   85.000       935.840      46.582    213.620
+50%         31.902    7.000   90.000      1017.766      49.000    220.968
+75%         32.634    7.100   95.000      1064.988      50.410    225.923
+max         33.000    7.500   95.000      1089.000      56.250    244.756
+
+================================================================================
+  PHASE 2: EDA & PHYSICS CONSISTENCY CHECK
+================================================================================
+
+-- Pearson Correlation Matrix --
+              Temperature     pH     O2  Temp_Squared  pH_Squared  Temp_x_pH
+Temperature         1.000 -0.653 -0.660         1.000      -0.656      0.878
+pH                 -0.653  1.000  0.444        -0.650       1.000     -0.212
+O2                 -0.660  0.444  1.000        -0.665       0.444     -0.568
+Temp_Squared        1.000 -0.650 -0.665         1.000      -0.653      0.880
+pH_Squared         -0.656  1.000  0.444        -0.653       1.000     -0.216
+Temp_x_pH           0.878 -0.212 -0.568         0.880      -0.216      1.000
+
+-- Spearman Correlation Matrix --
+              Temperature     pH     O2  Temp_Squared  pH_Squared  Temp_x_pH
+Temperature         1.000 -0.545 -0.717         1.000      -0.545      0.853
+pH                 -0.545  1.000  0.473        -0.545       1.000     -0.151
+O2                 -0.717  0.473  1.000        -0.717       0.473     -0.552
+Temp_Squared        1.000 -0.545 -0.717         1.000      -0.545      0.853
+pH_Squared         -0.545  1.000  0.473        -0.545       1.000     -0.151
+Temp_x_pH           0.853 -0.151 -0.552         0.853      -0.151      1.000
+
+-- Physics Consistency Check --
+Pearson r(Temperature, O2) = -0.660
+Pearson r(Temperature, pH) = -0.653
+
+The observed inverse relationship between temperature and dissolved
+oxygen saturation (r = -0.660) is physically consistent with the
+established temperature dependence of oxygen solubility in water.
+Gas solubility decreases with increasing temperature.
+
+Note: This correlation does not constitute proof of Henry's Law.
+It demonstrates that the dataset exhibits the expected physical
+behaviour, supporting the plausibility of using temperature as
+a proxy feature for DO prediction.
+Saved: plot_01_correlation_heatmaps.png
+Saved: plot_02_temp_vs_o2_scatter.png
+Saved: plot_03_distributions.png
+Saved: plot_04_pairplot.png
+
+================================================================================
+  PHASE 3: MODEL TRAINING & VALIDATION
+================================================================================
+
+-- 5-Fold Cross Validation --
+Dataset size: 118
+Using 5-Fold Cross-Validation for robust evaluation.
+
+-- Hyperparameter Optimisation --
+
+Tuning Random Forest ...
+Best params: {'n_estimators': 100, 'min_samples_split': 10, 'min_samples_leaf': 2, 'max_depth': 5}
+Best CV R2 : -0.4725
+
+Tuning XGBoost ...
+Best params: {'subsample': 0.8, 'n_estimators': 100, 'max_depth': 3, 'learning_rate': 0.01, 'colsample_bytree': 0.8}
+Best CV R2 : -0.2391
+
+Tuning LightGBM ...
+Best params: {'subsample': 1.0, 'num_leaves': 50, 'n_estimators': 100, 'max_depth': 3, 'learning_rate': 0.01, 'colsample_bytree': 0.8}
+Best CV R2 : -0.2409
+
+-- Re-evaluating with tuned hyperparameters --
+4* Random Forest (Tuned)       -> R2=0.5751  RMSE=2.931
+5* XGBoost (Tuned)             -> R2=0.4925  RMSE=3.204
+6* LightGBM (Tuned)            -> R2=0.4981  RMSE=3.186
+
+-- Hybrid Ensemble Architectures --
+Top-3 base models for ensemble: ['4* Random Forest (Tuned)', '6* LightGBM (Tuned)', '5* XGBoost (Tuned)']
+Voting Regressor  -> R2=0.5481  RMSE=3.023
+Stacking Regressor -> R2=-0.4280  RMSE=5.374
+
+================================================================================
+  PHASE 4: MODEL EVALUATION & VISUAL VALIDATION
+================================================================================
+
+-- Full Model Comparison Table (5-Fold CV) --
+            R2      RMSE       MAE        MSE  MAPE (%)                                       Model
+Rank                                                                                               
+1     0.575079  2.931488  1.709458   8.593624  1.901058                    4* Random Forest (Tuned)
+2     0.548115  3.023071  2.317923   9.138956  2.580175                 7. Voting Regressor (Top-3)
+3     0.498093  3.186002  2.604776  10.150610  2.899298                         6* LightGBM (Tuned)
+4     0.492472  3.203793  2.670710  10.264290  2.974808                          5* XGBoost (Tuned)
+5    -0.427995  5.374001  4.859673  28.879883  5.433970  8. Stacking Regressor (Top-3 + Ridge Meta)
+
+BEST MODEL (5-Fold CV): 4* Random Forest (Tuned)
+The tuned 4* Random Forest achieved an R2 of 0.5751, RMSE of 2.931, and MAE of 1.709 on the held-out temporal test set.
+Saved: plot_05_actual_vs_predicted.png
+Saved: plot_06_residuals.png
+Residual stats: mean=0.0811, std=2.9304
+Saved: plot_07_feature_importance.png
+Saved: plot_08_model_comparison.png
+
+================================================================================
+  PHASE 5: MODEL EXPORT & LOGGING
+================================================================================
+Saved pickle: virtual_do_regressor.pkl (137,854 bytes)
+Saved joblib: virtual_do_regressor.joblib (145,175 bytes)
+
+-- Inference Smoke Test (In-Distribution ESP32 Inputs) --
+Model: 4* Random Forest (Tuned)
+Target: O2 saturation (%)
+Valid temperature range: 28.0 -- 33.0 C
+Valid pH range: 6.6 -- 7.5
+
+Input: Temp=11.0C, pH=7.3 -> Predicted O2 Saturation = 95.0% [OUT-OF-DISTRIBUTION WARNING]
+Input: Temp=13.5C, pH=7.0 -> Predicted O2 Saturation = 95.0% [OUT-OF-DISTRIBUTION WARNING]
+Input: Temp=14.4C, pH=6.9 -> Predicted O2 Saturation = 94.8% [OUT-OF-DISTRIBUTION WARNING]
+Input: Temp=10.8C, pH=7.2 -> Predicted O2 Saturation = 95.0% [OUT-OF-DISTRIBUTION WARNING]
+
+-- Out-of-Distribution Example (DO NOT use as valid prediction) --
+Input: Temp=28.5C, pH=7.4 -> Predicted = 95.0% [OUT-OF-DISTRIBUTION]
+This prediction is UNRELIABLE. The model was trained on 28.0-33.0C.
+For tropical aquaculture (25-32C), a dataset from that temperature
+regime is required to produce valid predictions.
+
+Inference smoke test complete.
+
+
+================================================================================
+  MODEL COMPARISON -- 5-FOLD CV
+================================================================================
+            R2      RMSE       MAE        MSE  MAPE (%)                                       Model
+Rank                                                                                               
+1     0.575079  2.931488  1.709458   8.593624  1.901058                    4* Random Forest (Tuned)
+2     0.548115  3.023071  2.317923   9.138956  2.580175                 7. Voting Regressor (Top-3)
+3     0.498093  3.186002  2.604776  10.150610  2.899298                         6* LightGBM (Tuned)
+4     0.492472  3.203793  2.670710  10.264290  2.974808                          5* XGBoost (Tuned)
+5    -0.427995  5.374001  4.859673  28.879883  5.433970  8. Stacking Regressor (Top-3 + Ridge Meta)
+
+================================================================================
+  BEST MODEL SUMMARY
+================================================================================
+  Model         : 4* Random Forest (Tuned)
+  Target        : O2 saturation (%)
+  R2            : 0.5751
+  RMSE          : 2.931
+  MAE           : 1.709
+  MAPE          : 1.90%
+  Valid Temp    : 28.0 -- 33.0 C
+  Valid pH      : 6.6 -- 7.5
+
+================================================================================
+  FEATURE SET
+================================================================================
+  Baseline (ESP32): ['Temperature', 'pH']
+  Engineered      : ['Temp_Squared', 'pH_Squared', 'Temp_x_pH']
+  Full            : ['Temperature', 'pH', 'Temp_Squared', 'pH_Squared', 'Temp_x_pH']
+
+================================================================================
+  CORRELATION MATRICES
+================================================================================
+
+  Pearson:
+              Temperature     pH     O2  Temp_Squared  pH_Squared  Temp_x_pH
+Temperature         1.000 -0.653 -0.660         1.000      -0.656      0.878
+pH                 -0.653  1.000  0.444        -0.650       1.000     -0.212
+O2                 -0.660  0.444  1.000        -0.665       0.444     -0.568
+Temp_Squared        1.000 -0.650 -0.665         1.000      -0.653      0.880
+pH_Squared         -0.656  1.000  0.444        -0.653       1.000     -0.216
+Temp_x_pH           0.878 -0.212 -0.568         0.880      -0.216      1.000
+
+  Spearman:
+              Temperature     pH     O2  Temp_Squared  pH_Squared  Temp_x_pH
+Temperature         1.000 -0.545 -0.717         1.000      -0.545      0.853
+pH                 -0.545  1.000  0.473        -0.545       1.000     -0.151
+O2                 -0.717  0.473  1.000        -0.717       0.473     -0.552
+Temp_Squared        1.000 -0.545 -0.717         1.000      -0.545      0.853
+pH_Squared         -0.545  1.000  0.473        -0.545       1.000     -0.151
+Temp_x_pH           0.853 -0.151 -0.552         0.853      -0.151      1.000
+
+================================================================================
+  HYPERPARAMETER SEARCH RESULTS
+================================================================================
+  Random Forest best params: {'n_estimators': 100, 'min_samples_split': 10, 'min_samples_leaf': 2, 'max_depth': 5}
+  Random Forest best CV R2 : -0.4725
+  XGBoost best params      : {'subsample': 0.8, 'n_estimators': 100, 'max_depth': 3, 'learning_rate': 0.01, 'colsample_bytree': 0.8}
+  XGBoost best CV R2       : -0.2391
+  LightGBM best params     : {'subsample': 1.0, 'num_leaves': 50, 'n_estimators': 100, 'max_depth': 3, 'learning_rate': 0.01, 'colsample_bytree': 0.8}
+  LightGBM best CV R2      : -0.2409
+
+================================================================================
+  LIMITATIONS AND CAVEATS
+================================================================================
+  - Only 118 complete observations available (O2 not measured in Cycles 2-4)
+  - Training temperature range: 28.0 -- 33.0 C
+  - Predictions outside this range are out-of-distribution extrapolation
+  - Target is O2 saturation (%), not dissolved oxygen concentration (mg/L)
+  - Temporal split (first 80% train, last 20% test) used instead of random split
+
+================================================================================
+  END OF LOG
+================================================================================

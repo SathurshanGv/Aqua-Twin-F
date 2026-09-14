@@ -1,0 +1,130 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #4F6AF5;
+  --color-primary-light: #E8ECFE;
+  --color-bg: #F5F6FA;
+  --color-card: #FFFFFF;
+  --color-text: #1A1D2B;
+  --color-text-secondary: #8B8FA3;
+  --color-border: #ECEDF2;
+  --color-green: #22C55E;
+  --color-amber: #F59E0B;
+  --color-red: #EF4444;
+}
+
+:root {
+  --background: #F5F6FA;
+  --foreground: #1A1D2B;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,0,0,0.08) transparent;
+}
+*::-webkit-scrollbar { width: 5px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.08); border-radius: 10px; }
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Cards ── */
+.card {
+  background: #FFFFFF;
+  border-radius: 20px;
+  border: 1px solid #ECEDF2;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.card-sm {
+  background: #FFFFFF;
+  border-radius: 14px;
+  border: 1px solid #ECEDF2;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+}
+
+/* ── Status Colors ── */
+.status-healthy { background: #ECFDF5; color: #059669; border-color: #A7F3D0; }
+.status-warning { background: #FFFBEB; color: #D97706; border-color: #FDE68A; }
+.status-critical { background: #FEF2F2; color: #DC2626; border-color: #FECACA; }
+
+/* ── Animations ── */
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.animate-live-pulse { animation: live-pulse 2s ease-in-out infinite; }
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.animate-float { animation: float-y 3s ease-in-out infinite; }
+
+@keyframes rise {
+  0% { transform: translateY(0) scale(1); opacity: 0.4; }
+  100% { transform: translateY(-400px) scale(0.3); opacity: 0; }
+}
+.animate-rise { animation: rise linear infinite; }
+
+@keyframes scan-line {
+  0% { top: 0%; }
+  100% { top: 100%; }
+}
+.animate-scan { animation: scan-line 5s linear infinite; }
+
+/* ── Custom Range Slider ── */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: #ECEDF2;
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #4F6AF5;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(79,106,245,0.35);
+  cursor: grab;
+  transition: box-shadow 0.2s;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  box-shadow: 0 2px 14px rgba(79,106,245,0.5);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #4F6AF5;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(79,106,245,0.35);
+  cursor: grab;
+}
+
+/* ── Tank specific ── */
+.tank-container {
+  background: linear-gradient(180deg, #E8F4FD 0%, #D1ECFA 30%, #B8E0F7 70%, #A5D6F3 100%);
+  box-shadow: inset 0 0 40px rgba(0,0,0,0.05);
+}
+
+/* ── Active nav pill ── */
+.nav-active {
+  background: #1A1D2B;
+  color: #FFFFFF;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(26,29,43,0.15);
+}

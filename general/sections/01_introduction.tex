@@ -1,0 +1,19 @@
+\section{Introduction}
+
+Aquaculture is one of the fastest-growing food production sectors worldwide, providing protein and supporting rural economies. In Sri Lanka's Northern Province, farmers have adopted Integrated Multi-Trophic Aquaculture (IMTA), cultivating fish, mud crabs, and seaweed together. This approach is environmentally sustainable but vulnerable to water quality fluctuations caused by climate change, pollution, and salinity changes, which can lead to disease outbreaks and mass mortality.
+
+Currently, farmers rely on manual water testing and personal experience---methods that are slow, reactive, and lack early warning capabilities. Recent IoT technologies offer potential solutions, but most existing systems remain expensive and designed for large-scale commercial farms. Dissolved-oxygen probes based on optical or electrochemical sensing typically cost more than \$200 USD, which is prohibitive for small-scale farmers in developing regions such as Jaffna and Mannar.
+
+This raises the research question: \textit{Can we infer the missing critical parameters---especially dissolved oxygen---from a small set of low-cost, robust proxy measurements, and use those inferences to power a predictive digital twin for small-scale IMTA aquaculture?}
+
+We present \textbf{AquaTwin}, a complete digital twin platform that integrates hardware, machine learning, and cloud services into a farmer-facing advisory system. The main contributions include:
+
+\begin{enumerate}
+    \item A sub-\$20 ESP32 edge device collecting temperature and pH, publishing telemetry via MQTT, with a virtual DO regressor that infers O$_2$ saturation from these two proxies.
+    \item A digital twin backend (Node.js/Express/TypeScript) with Firebase authentication, MongoDB persistence, a Python ML bridge, and a Google Gemini AI advisor.
+    \item Per-station species-aware prediction models (LSTM + Random Forest) trained on 74,759 real IoT records from three freshwater pond stations, providing predictive alerts 6--24 hours in advance.
+    \item A what-if scenario simulation engine with five pre-built templates and a graceful LSTM $\to$ RF $\to$ rules cascade, plus farm readiness scoring with species-specific risk thresholds for six fish species.
+    \item A multilingual mobile application (Sinhala, Tamil, English) with SMS alerts for farmers in rural areas.
+\end{enumerate}
+
+By replacing a \$200+ physical DO probe with \$18 of sensors plus a cloud-based ML model, the platform makes continuous water quality monitoring accessible at an estimated hardware cost below LKR 60,000 per site. The system degrades gracefully: if ML models are unavailable, physics-based rules still provide reasonable predictions and advice.

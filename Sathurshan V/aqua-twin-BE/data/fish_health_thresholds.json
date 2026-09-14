@@ -1,0 +1,203 @@
+{
+  "species": [
+    "tilapia",
+    "carp"
+  ],
+  "version": "1.0.0",
+  "updated_at": "2026-05-10T21:23:32.209653Z",
+  "parameters": {
+    "temperature": {
+      "unit": "celsius",
+      "ranges": {
+        "good": {
+          "min": 24.0,
+          "max": 30.0,
+          "score": 100
+        },
+        "warning_low": {
+          "min": 20.0,
+          "max": 24.0,
+          "score": 70,
+          "flag": "temp_low"
+        },
+        "warning_high": {
+          "min": 30.0,
+          "max": 32.0,
+          "score": 70,
+          "flag": "temp_high"
+        },
+        "critical_low": {
+          "max": 20.0,
+          "score": 30,
+          "flag": "temp_critical_low"
+        },
+        "critical_high": {
+          "min": 32.0,
+          "score": 30,
+          "flag": "temp_critical_high"
+        }
+      },
+      "advice": {
+        "temp_low": "Water is too cold. Reduce feeding and consider pond insulation or heating during early morning.",
+        "temp_high": "Water is warm. Increase aeration and monitor dissolved oxygen closely.",
+        "temp_critical_low": "CRITICAL: Fish may stop feeding. Immediate heating or water exchange required.",
+        "temp_critical_high": "CRITICAL: Risk of thermal stress and oxygen crash. Shade pond and increase water flow."
+      }
+    },
+    "ph": {
+      "unit": "pH",
+      "ranges": {
+        "good": {
+          "min": 6.5,
+          "max": 8.5,
+          "score": 100
+        },
+        "warning_low": {
+          "min": 6.0,
+          "max": 6.5,
+          "score": 70,
+          "flag": "ph_low"
+        },
+        "warning_high": {
+          "min": 8.5,
+          "max": 9.0,
+          "score": 70,
+          "flag": "ph_high"
+        },
+        "critical_low": {
+          "max": 6.0,
+          "score": 30,
+          "flag": "ph_critical_low"
+        },
+        "critical_high": {
+          "min": 9.0,
+          "score": 30,
+          "flag": "ph_critical_high"
+        }
+      },
+      "advice": {
+        "ph_low": "pH is acidic. Add agricultural lime or check for acid runoff.",
+        "ph_high": "pH is alkaline. Partial water exchange or add organic matter.",
+        "ph_critical_low": "CRITICAL: Acidic water damages gills. Immediate buffering needed.",
+        "ph_critical_high": "CRITICAL: Ammonia toxicity increases at high pH. Urgent water exchange."
+      }
+    },
+    "dissolved_oxygen": {
+      "unit": "mg/L",
+      "ranges": {
+        "good": {
+          "min": 5.0,
+          "max": 12.0,
+          "score": 100
+        },
+        "warning": {
+          "min": 3.0,
+          "max": 5.0,
+          "score": 60,
+          "flag": "do_low"
+        },
+        "critical": {
+          "max": 3.0,
+          "score": 20,
+          "flag": "do_critical"
+        }
+      },
+      "advice": {
+        "do_low": "Oxygen is dropping. Turn on aerators or paddle wheels. Reduce feeding.",
+        "do_critical": "CRITICAL: Fish gasping at surface. Emergency aeration + stop feeding immediately."
+      }
+    },
+    "ammonia": {
+      "unit": "mg/L",
+      "ranges": {
+        "good": {
+          "min": 0.0,
+          "max": 0.5,
+          "score": 100
+        },
+        "warning": {
+          "min": 0.5,
+          "max": 1.0,
+          "score": 60,
+          "flag": "ammonia_high"
+        },
+        "critical": {
+          "min": 1.0,
+          "score": 20,
+          "flag": "ammonia_critical"
+        }
+      },
+      "advice": {
+        "ammonia_high": "Ammonia rising. Check biofilter, reduce protein feed, partial water change.",
+        "ammonia_critical": "CRITICAL: Toxic ammonia levels. Stop feeding, flush 30% water, add zeolite."
+      }
+    },
+    "nitrate": {
+      "unit": "mg/L",
+      "ranges": {
+        "good": {
+          "min": 0.0,
+          "max": 50.0,
+          "score": 100
+        },
+        "warning": {
+          "min": 50.0,
+          "max": 100.0,
+          "score": 70,
+          "flag": "nitrate_high"
+        },
+        "critical": {
+          "min": 100.0,
+          "score": 40,
+          "flag": "nitrate_critical"
+        }
+      },
+      "advice": {
+        "nitrate_high": "Nitrate accumulating. Increase water plants or do partial water change.",
+        "nitrate_critical": "CRITICAL: Poor nitrogen cycle. Major water exchange + check filtration."
+      }
+    },
+    "turbidity": {
+      "unit": "NTU",
+      "ranges": {
+        "good": {
+          "min": 10.0,
+          "max": 60.0,
+          "score": 100
+        },
+        "warning": {
+          "min": 60.0,
+          "max": 100.0,
+          "score": 70,
+          "flag": "turbidity_high"
+        },
+        "critical": {
+          "min": 100.0,
+          "score": 40,
+          "flag": "turbidity_critical"
+        },
+        "low": {
+          "max": 10.0,
+          "score": 70,
+          "flag": "turbidity_low"
+        }
+      },
+      "advice": {
+        "turbidity_high": "Water is muddy. Check erosion, settle solids, use settling pond.",
+        "turbidity_critical": "CRITICAL: Suspended solids blocking gills. Flocculate or exchange water.",
+        "turbidity_low": "Very clear water \u2014 may lack plankton. Consider light fertilization."
+      }
+    }
+  },
+  "composite_scoring": {
+    "description": "Overall pond health score is a weighted average of individual parameter scores.",
+    "weights": {
+      "dissolved_oxygen": 0.3,
+      "temperature": 0.2,
+      "ph": 0.2,
+      "ammonia": 0.15,
+      "nitrate": 0.075,
+      "turbidity": 0.075
+    }
+  }
+}

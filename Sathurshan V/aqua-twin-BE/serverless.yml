@@ -1,0 +1,64 @@
+service: aquatwin-be
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: ${opt:region, 'ap-south-1'}
+  stage: ${opt:stage, 'dev'}
+  environment:
+    NODE_ENV: ${self:provider.stage}
+    JWT_SECRET: ${env:JWT_SECRET}
+    JWT_EXPIRES_IN: ${env:JWT_EXPIRES_IN}
+    MONGODB_URI: ${env:MONGODB_URI}
+    GEMINI_API_KEY: ${env:GEMINI_API_KEY}
+    AWS_REGION: ${self:provider.region}
+    AWS_ACCESS_KEY_ID: ${env:AWS_ACCESS_KEY_ID}
+    AWS_SECRET_ACCESS_KEY: ${env:AWS_SECRET_ACCESS_KEY}
+    S3_BUCKET_NAME: ${env:S3_BUCKET_NAME}
+    SES_FROM_EMAIL: ${env:SES_FROM_EMAIL}
+    SMSLENS_API_KEY: ${env:SMSLENS_API_KEY}
+    SMSLENS_SENDER_ID: ${env:SMSLENS_SENDER_ID}
+    SQS_NOTIFICATION_QUEUE_URL: ${env:SQS_NOTIFICATION_QUEUE_URL}
+    REDIS_URL: ${env:REDIS_URL}
+  vpc:
+    securityGroupIds:
+      - ${env:SG_ID}
+    subnetIds:
+      - ${env:SUBNET_ID_1}
+      - ${env:SUBNET_ID_2}
+
+functions:
+  api:
+    handler: lambda.handler
+    events:
+      - httpApi:
+          path: /{proxy+}
+          method: ANY
+    timeout: 30
+
+  notificationWorker:
+    handler: src/workers/notificationWorker.handler
+    events:
+      - sqs:
+          arn: ${env:SQS_NOTIFICATION_QUEUE_ARN}
+          batchSize: 5
+    timeout: 15
+
+  weeklyReport:
+    handler: src/workers/weeklyReportWorker.handler
+    events:
+      - schedule:
+          rate: rate(7 days)
+          enabled: true
+    timeout: 300
+
+plugins:
+  - serverless-offline
+  - serverless-dotenv-plugin
+
+custom:
+  serverless-offline:
+    httpPort: 3000
+    noPrependStageInUrl: true

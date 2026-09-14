@@ -1,0 +1,191 @@
+{
+  "version": "1.0.0",
+  "templates": [
+    {
+      "id": "scenario_feeding_increase",
+      "name": "Increase Feeding by 20%",
+      "description": "Simulate the effect of increasing daily feed ration by 20%. Expected ammonia rise and faster fish growth.",
+      "adjustments": {
+        "feedingRatePercentChange": 20,
+        "aerationHoursChange": 0,
+        "stockDensityPercentChange": 0
+      },
+      "projectedEffects": {
+        "ammonia": {
+          "direction": "increase",
+          "magnitudePercent": 25,
+          "rationale": "More feed = more waste = higher ammonia"
+        },
+        "dissolvedOxygen": {
+          "direction": "decrease",
+          "magnitudePercent": 10,
+          "rationale": "Higher metabolism consumes more O2"
+        },
+        "fishWeight": {
+          "direction": "increase",
+          "magnitudePercent": 15,
+          "rationale": "More nutrition supports faster growth"
+        },
+        "riskFlags": [
+          "ammonia_high"
+        ]
+      },
+      "recommendedActions": [
+        "Monitor ammonia every 2 hours for 24h",
+        "Ensure biofilter is at max capacity",
+        "Have emergency water exchange ready"
+      ]
+    },
+    {
+      "id": "scenario_aeration_off",
+      "name": "Aeration System Failure",
+      "description": "Simulate 6-hour aerator shutdown during warm afternoon.",
+      "adjustments": {
+        "feedingRatePercentChange": 0,
+        "aerationHoursChange": -6,
+        "stockDensityPercentChange": 0
+      },
+      "projectedEffects": {
+        "dissolvedOxygen": {
+          "direction": "decrease",
+          "magnitudePercent": 40,
+          "rationale": "No aeration + warm water holds less O2"
+        },
+        "temperature": {
+          "direction": "increase",
+          "magnitudePercent": 2,
+          "rationale": "Reduced mixing allows surface warming"
+        },
+        "fishStress": {
+          "direction": "increase",
+          "magnitudePercent": 50,
+          "rationale": "Low DO causes gasping and stress"
+        },
+        "riskFlags": [
+          "do_critical",
+          "temp_high"
+        ]
+      },
+      "recommendedActions": [
+        "Stop feeding immediately",
+        "Emergency paddle-wheel or spray aeration",
+        "Shade pond surface if possible"
+      ]
+    },
+    {
+      "id": "scenario_high_density",
+      "name": "Overstocking (+50% Fish Density)",
+      "description": "Simulate adding 50% more fingerlings than recommended.",
+      "adjustments": {
+        "feedingRatePercentChange": 40,
+        "aerationHoursChange": 2,
+        "stockDensityPercentChange": 50
+      },
+      "projectedEffects": {
+        "dissolvedOxygen": {
+          "direction": "decrease",
+          "magnitudePercent": 25,
+          "rationale": "More fish = higher oxygen demand"
+        },
+        "ammonia": {
+          "direction": "increase",
+          "magnitudePercent": 35,
+          "rationale": "More biomass = more waste"
+        },
+        "turbidity": {
+          "direction": "increase",
+          "magnitudePercent": 15,
+          "rationale": "Increased bottom disturbance"
+        },
+        "fishWeight": {
+          "direction": "decrease",
+          "magnitudePercent": 10,
+          "rationale": "Competition reduces individual growth"
+        },
+        "riskFlags": [
+          "do_low",
+          "ammonia_high"
+        ]
+      },
+      "recommendedActions": [
+        "Upgrade aeration before adding fish",
+        "Increase biofilter surface area",
+        "Plan partial harvest at 60% target weight"
+      ]
+    },
+    {
+      "id": "scenario_cold_shock",
+      "name": "Sudden Cold Snap",
+      "description": "Simulate overnight temperature drop of 8\u00b0C due to weather front.",
+      "adjustments": {
+        "feedingRatePercentChange": -30,
+        "aerationHoursChange": 0,
+        "stockDensityPercentChange": 0,
+        "temperatureOffsetCelsius": -8
+      },
+      "projectedEffects": {
+        "temperature": {
+          "direction": "decrease",
+          "magnitudePercent": 25,
+          "rationale": "Cold weather front"
+        },
+        "dissolvedOxygen": {
+          "direction": "increase",
+          "magnitudePercent": 15,
+          "rationale": "Cold water holds more O2"
+        },
+        "fishAppetite": {
+          "direction": "decrease",
+          "magnitudePercent": 50,
+          "rationale": "Metabolism slows in cold water"
+        },
+        "riskFlags": [
+          "temp_critical_low"
+        ]
+      },
+      "recommendedActions": [
+        "Reduce feed to 50% immediately",
+        "Cover pond with plastic sheeting if possible",
+        "Do not handle fish until temperature stabilizes"
+      ]
+    },
+    {
+      "id": "scenario_algae_bloom",
+      "name": "Algae Bloom Event",
+      "description": "Simulate excessive algae growth causing daytime DO swings and night crashes.",
+      "adjustments": {
+        "feedingRatePercentChange": 0,
+        "aerationHoursChange": 4,
+        "stockDensityPercentChange": 0,
+        "turbidityOffsetNTU": 40
+      },
+      "projectedEffects": {
+        "turbidity": {
+          "direction": "increase",
+          "magnitudePercent": 60,
+          "rationale": "Algae biomass clouds water"
+        },
+        "dissolvedOxygen": {
+          "direction": "decrease",
+          "magnitudePercent": 30,
+          "rationale": "Nighttime respiration crashes DO"
+        },
+        "ph": {
+          "direction": "increase",
+          "magnitudePercent": 10,
+          "rationale": "Daytime photosynthesis spikes pH"
+        },
+        "riskFlags": [
+          "do_critical",
+          "turbidity_critical",
+          "ph_high"
+        ]
+      },
+      "recommendedActions": [
+        "Add aeration during night hours",
+        "Use barley straw or alum flocculation",
+        "Reduce light exposure with shade nets"
+      ]
+    }
+  ]
+}

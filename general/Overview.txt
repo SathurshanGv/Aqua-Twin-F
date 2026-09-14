@@ -1,0 +1,494 @@
+1. System Overview
+
+The proposed component is a low-cost web-based aquaculture simulation and species-response prediction system designed to simulate the response of selected aquaculture species under different environmental conditions. The system focuses on four environmental parameters: salinity, pH, humidity, and temperature.
+
+The system does not directly collect, validate, or process the raw sensor data. Instead, validated parameter values provided by the other components of the overall research project are used as inputs to the simulation system. The simulation system converts these environmental parameters into a virtual aquaculture environment and estimates the expected response of the selected species.
+
+In addition to simulating the current environmental condition, the system allows users to manually change salinity, pH, humidity, and temperature to create hypothetical scenarios. This enables users to investigate how changes in environmental conditions may influence the selected species without physically modifying the real aquaculture environment.
+
+An AI-based prediction component can further estimate the expected species response based on the four environmental parameters and available historical species-response data.
+
+The overall concept can therefore be represented as:
+
+Salinity + pH + Humidity + Temperature → Virtual Simulation → Species Response → AI Prediction
+
+2. Main Objective
+
+The main objective of the proposed system is to develop an interactive web-based simulation environment that represents aquaculture environmental conditions using salinity, pH, humidity, and temperature and estimates the expected response of selected aquaculture species under both real and hypothetical conditions.
+
+3. Simulation Inputs
+
+The simulation system uses four environmental parameters.
+
+3.1 Salinity
+
+Salinity represents the concentration of dissolved salts in the aquatic environment. Different aquaculture species have different salinity requirements and tolerance ranges. Therefore, salinity is incorporated into the species-specific simulation model.
+
+The system uses the salinity value to determine whether the simulated environmental condition is within the suitable range for the selected species.
+
+3.2 pH
+
+pH represents the acidity or alkalinity of the aquatic environment. Changes in pH can influence the physiological condition and environmental suitability of aquatic organisms.
+
+The simulation system therefore uses pH as one of the parameters for estimating the suitability of the environment for the selected species.
+
+3.3 Temperature
+
+Temperature is an important environmental factor affecting aquatic organisms because it can influence metabolic activity, growth, physiological processes, and environmental stress.
+
+The simulation system uses temperature to evaluate the expected response of the selected species under different thermal conditions.
+
+3.4 Humidity
+
+Humidity represents the moisture content of the surrounding air. It is included as an environmental parameter in the proposed simulation because the research system considers both aquatic and surrounding environmental conditions.
+
+The influence of humidity should be modelled according to the specific species and cultivation environment. If sufficient scientific data are not available to establish a direct species-response relationship, humidity can instead be used as a contextual environmental variable rather than being treated as a direct biological predictor.
+
+4. Real-Condition Simulation
+
+The first operating mode is real-condition simulation.
+
+Validated values for salinity, pH, humidity, and temperature are provided to the simulation system. These values are used to configure the virtual pond or virtual aquaculture environment.
+
+For example:
+
+Salinity = 30 ppt
+pH = 7.8
+Humidity = 75%
+Temperature = 30°C
+
+The simulation engine compares these values with the environmental requirements of the selected species.
+
+The virtual environment then displays the corresponding environmental condition and estimated species response.
+
+For example:
+
+Selected species: Kappaphycus alvarezii
+
+Environmental condition: Suitable
+
+Estimated response: Favourable
+
+Stress level: Low
+
+The result is an estimated response based on the model and available scientific evidence and should not be interpreted as a guaranteed biological outcome.
+
+5. Manual Parameter Adjustment
+
+A major feature of the system is the ability to manually adjust the four environmental parameters.
+
+The user can modify:
+
+- Salinity
+- pH
+- Humidity
+- Temperature
+
+These changes are applied only to the virtual simulation and do not affect the actual aquaculture pond.
+
+For example, the user may enter:
+
+Temperature = 30°C
+Salinity = 30 ppt
+pH = 7.8
+Humidity = 75%
+
+The user can then change the temperature to 34°C while keeping the other parameters unchanged.
+
+The simulation engine processes the new combination and produces a new estimated species response.
+
+This provides a what-if analysis capability.
+
+For example:
+
+Scenario 1: Normal environmental condition
+
+Scenario 2: Increased temperature
+
+Scenario 3: Increased salinity
+
+Scenario 4: Reduced pH
+
+Scenario 5: Combined changes in temperature, salinity, pH, and humidity
+
+The user can therefore investigate how different environmental scenarios may influence the selected species.
+
+6. Virtual Aquaculture Environment
+
+The web application contains a virtual representation of the aquaculture environment.
+
+The virtual environment displays the current simulation conditions and their corresponding species response.
+
+The interface can show:
+
+- Selected species
+- Salinity
+- pH
+- Humidity
+- Temperature
+- Environmental suitability
+- Estimated species response
+- Stress condition
+- AI prediction
+- Scenario results
+
+When the user changes one or more parameters, the virtual environment updates the simulation result.
+
+This creates an interactive relationship between environmental conditions and species response.
+
+7. Species-Specific Simulation
+
+The simulation system uses species-specific environmental information.
+
+The user first selects the species that they want to simulate. The system then loads the corresponding environmental response model.
+
+For each species, the model can contain:
+
+- Suitable salinity range
+- Suitable pH range
+- Suitable temperature range
+- Relevant humidity conditions
+- Stress ranges
+- Environmental suitability categories
+- Expected response under different environmental conditions
+
+The values used in the model should be obtained from peer-reviewed scientific literature and, where possible, supported by observations from the relevant aquaculture environment.
+
+Species-specific modelling is important because different organisms have different environmental requirements and tolerance levels.
+
+8. Species-Response Simulation
+
+The simulation system estimates the response of the selected species based on the combination of the four environmental parameters.
+
+For example:
+
+Input
+
+Temperature = 30°C
+Salinity = 30 ppt
+pH = 7.8
+Humidity = 75%
+
+Simulation
+
+↓
+
+Species-specific response model
+
+↓
+
+Output
+
+Environmental suitability = Suitable
+Estimated stress = Low
+Expected species response = Favourable
+
+If the parameters are changed, the system recalculates the response.
+
+For example:
+
+Temperature = 35°C
+Salinity = 30 ppt
+pH = 7.8
+Humidity = 75%
+
+The system may identify an increased environmental stress condition if the selected species model indicates that the temperature is outside its suitable range.
+
+9. AI-Based Species-Response Prediction
+
+The simulation system can incorporate an AI model to predict species response based on the four environmental parameters.
+
+The AI model receives:
+
+Salinity + pH + Humidity + Temperature
+
+as input features.
+
+It then produces a defined prediction output such as:
+
+- Environmental suitability
+- Species stress level
+- Growth condition
+- Response category
+- Risk classification
+
+The exact prediction target should be determined according to the available dataset.
+
+For example:
+
+Input
+
+Salinity = 30 ppt
+pH = 7.8
+Humidity = 75%
+Temperature = 30°C
+
+↓
+
+AI model
+
+↓
+
+Predicted species response
+
+The AI model should be trained using historical environmental and species-response observations. The model should not be trained using environmental parameters alone if the intended output represents biological behaviour; appropriate species-response observations must also be available as target data.
+
+10. Rule-Based Simulation and AI Prediction
+
+The proposed system can use two approaches to generate species-response results.
+
+Rule-Based Simulation
+
+The first approach uses scientific knowledge and species-specific environmental ranges.
+
+For example:
+
+If the four environmental parameters are within the suitable ranges of the selected species, the system may classify the condition as favourable.
+
+If one or more parameters move outside the suitable range, the system may classify the condition as a stress condition.
+
+AI-Based Prediction
+
+The second approach uses machine learning to learn relationships between the four environmental parameters and observed species responses.
+
+The AI model can therefore identify relationships that may not be easily represented through fixed thresholds.
+
+The combination of these approaches provides both an interpretable simulation mechanism and a data-driven prediction mechanism.
+
+11. What-If Simulation
+
+The manual simulation feature allows users to investigate hypothetical environmental scenarios.
+
+For example:
+
+Current Condition
+
+Salinity = 30 ppt
+pH = 7.8
+Humidity = 75%
+Temperature = 30°C
+
+Hypothetical Condition
+
+Salinity = 35 ppt
+pH = 7.5
+Humidity = 80%
+Temperature = 33°C
+
+The system processes both conditions and provides their respective species-response results.
+
+Users can therefore compare scenarios and understand how changes in environmental parameters may influence the simulated species response.
+
+The important advantage is that the user can perform these experiments virtually without changing the physical aquaculture environment.
+
+12. System Architecture
+
+The simulation component can be represented as follows:
+
+Validated Environmental Parameters
+
+↓
+
+Salinity | pH | Humidity | Temperature
+
+↓
+
+Web-Based Simulation System
+
+↓
+
+Species Selection
+
+↓
+
+Species-Specific Simulation Model
+
+↓
+
+Virtual Aquaculture Environment
+
+↓
+
+Species-Response Simulation
+
+↓
+
+AI-Based Species-Response Prediction
+
+↓
+
+Simulation Results and Visualization
+
+The data validation and IoT components remain outside the scope of this component.
+
+13. System Inputs and Outputs
+
+Inputs
+
+The simulation system receives:
+
+- Salinity
+- pH
+- Humidity
+- Temperature
+- Selected species
+
+The values can originate from validated real-environment data or be manually entered by the user for simulation purposes.
+
+Outputs
+
+The system produces:
+
+- Virtual environmental condition
+- Environmental suitability
+- Estimated species response
+- Stress classification
+- AI prediction
+- What-if scenario results
+- Comparative simulation results
+
+14. Application to Kappaphycus alvarezii
+
+Kappaphycus alvarezii can be included as one of the target species because of its relevance to the aquaculture context of the research project.
+
+The simulation model can incorporate scientifically reported environmental information relating to temperature, salinity, and pH for Kappaphycus cultivation.
+
+The model should use literature-supported ranges rather than arbitrary thresholds. Research has demonstrated that environmental variables such as temperature, salinity, and pH influence Kappaphycus cultivation and physiological performance.
+
+Humidity should be treated carefully because its direct relationship with Kappaphycus biological response may not be as well established as temperature, salinity, and pH. If sufficient evidence is unavailable, humidity should be treated as an environmental/contextual variable rather than assigning unsupported biological effects to it.
+
+15. AI Model Development
+
+The AI component can follow the following process:
+
+Environmental and species-response dataset
+
+↓
+
+Data preprocessing
+
+↓
+
+Feature selection
+
+↓
+
+Training and testing dataset
+
+↓
+
+Model training
+
+↓
+
+Model evaluation
+
+↓
+
+Best-performing model selection
+
+↓
+
+Integration into simulation system
+
+↓
+
+Real-time species-response prediction
+
+Possible machine-learning models include Decision Tree, Random Forest, Support Vector Machine, XGBoost, Artificial Neural Network, or other suitable models.
+
+The final model should be selected experimentally based on its performance using appropriate evaluation metrics.
+
+16. System Validation
+
+The simulation system should be evaluated at both software and model levels.
+
+Functional testing should determine whether:
+
+- Environmental parameters can be entered correctly.
+- Species can be selected.
+- The virtual environment updates correctly.
+- Parameters can be manually modified.
+- What-if scenarios can be generated.
+- Simulation results are generated correctly.
+- AI predictions are displayed correctly.
+
+The simulation model should then be compared with scientifically established species-response information.
+
+The AI model should be evaluated using appropriate metrics.
+
+For classification, suitable metrics include:
+
+- Accuracy
+- Precision
+- Recall
+- F1-score
+- Confusion matrix
+
+For regression, suitable metrics include:
+
+- MAE
+- RMSE
+- R²
+
+17. Limitations
+
+The proposed simulation system has several limitations.
+
+First, the four selected environmental parameters cannot completely describe all factors affecting aquaculture species.
+
+Second, the effect of each parameter may differ between species, cultivars, locations, seasons, and cultivation methods.
+
+Third, humidity may not have a strong direct biological relationship with every selected aquaculture species. Therefore, its role should be supported by appropriate scientific evidence.
+
+Fourth, AI prediction performance depends on the availability and quality of historical species-response data.
+
+Finally, simulation results represent estimated responses and should not be interpreted as guaranteed biological outcomes.
+
+18. Research Contribution
+
+The proposed system contributes an interactive simulation layer to aquaculture management by transforming four environmental parameters—salinity, pH, humidity, and temperature—into a virtual representation of an aquaculture environment and an estimated species response.
+
+Unlike a conventional monitoring interface that only presents environmental measurements, the proposed system allows users to modify environmental parameters and investigate hypothetical scenarios. This provides a safe virtual environment for evaluating potential changes before applying them to the physical aquaculture environment.
+
+The system further extends this capability through AI-based species-response prediction.
+
+Therefore, the proposed system provides the following process:
+
+Salinity + pH + Humidity + Temperature
+
+↓
+
+Virtual Aquaculture Simulation
+
+↓
+
+Species-Specific Response
+
+↓
+
+What-If Scenario Analysis
+
+↓
+
+AI-Based Species-Response Prediction
+
+The primary contribution of this component is the development of a low-cost, interactive simulation environment that enables users to investigate how selected aquaculture species may respond to different combinations of environmental conditions without physically modifying the real aquaculture environment.
+
+19. Scope Boundary
+
+The scope of this component is limited to simulation and species-response prediction.
+
+The system does not include:
+
+- IoT sensor development
+- Sensor deployment
+- Primary environmental data collection
+- Sensor-data validation
+- Data-realism validation
+- Water-quality monitoring
+- Environmental data validation
+
+These functions are handled by other components of the overall research project.
+
+The proposed component receives validated environmental parameters and focuses on simulation, what-if analysis, species-specific response modelling, visualization, and AI-based species-response prediction.

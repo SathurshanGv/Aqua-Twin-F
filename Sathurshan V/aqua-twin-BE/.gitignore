@@ -1,0 +1,21 @@
+node_modules/
+dist/
+*.log
+logs/
+.env
+.env.local
+.env.*.local
+.vscode/
+.idea/
+coverage/
+*.tsbuildinfo
+serviceAccountKey.json
+firebase-credentials.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+ml_models/__pycache__/

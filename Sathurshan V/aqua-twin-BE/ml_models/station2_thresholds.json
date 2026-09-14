@@ -1,0 +1,119 @@
+{
+  "station_id": "station2",
+  "species": "catla",
+  "row_count": 31723,
+  "parameters": {
+    "temperature": {
+      "mean": 25.7449,
+      "std": 5.3281,
+      "min": 15.0,
+      "max": 42.0,
+      "p5": 17.85,
+      "p95": 35.1063,
+      "data_optimal": [
+        21.6968,
+        29.3885
+      ],
+      "acceptable": [
+        17.85,
+        35.1063
+      ],
+      "species_optimal": [
+        25.0,
+        32.0
+      ]
+    },
+    "ph": {
+      "mean": 6.8591,
+      "std": 1.2158,
+      "min": 4.99,
+      "max": 10.0,
+      "p5": 5.1896,
+      "p95": 8.9,
+      "data_optimal": [
+        5.8371,
+        7.8639
+      ],
+      "acceptable": [
+        5.1896,
+        8.9
+      ],
+      "species_optimal": [
+        7.0,
+        8.5
+      ]
+    },
+    "dissolved_oxygen": {
+      "mean": 9.4054,
+      "std": 4.7844,
+      "min": 0.0,
+      "max": 19.9996,
+      "p5": 2.575,
+      "p95": 18.5918,
+      "data_optimal": [
+        6.2,
+        12.8667
+      ],
+      "acceptable": [
+        2.575,
+        18.5918
+      ],
+      "species_optimal": [
+        5.0,
+        12.0
+      ]
+    },
+    "ammonia": {
+      "mean": 0.1205,
+      "std": 0.2043,
+      "min": 0.0,
+      "max": 1.0,
+      "p5": 0.01,
+      "p95": 0.6,
+      "data_optimal": [
+        0.025,
+        0.1
+      ],
+      "acceptable": [
+        0.01,
+        0.6
+      ],
+      "species_optimal": [
+        0.0,
+        0.3
+      ]
+    },
+    "turbidity": {
+      "mean": 49.1368,
+      "std": 58.8901,
+      "min": 0.5,
+      "max": 300.0,
+      "p5": 16.1195,
+      "p95": 213.8,
+      "data_optimal": [
+        22.6038,
+        37.536
+      ],
+      "acceptable": [
+        16.1195,
+        213.8
+      ]
+    },
+    "nitrate": {
+      "mean": 30.2224,
+      "std": 26.465,
+      "min": 0.0,
+      "max": 143.36,
+      "p5": 3.2284,
+      "p95": 96.7,
+      "data_optimal": [
+        13.2335,
+        34.8823
+      ],
+      "acceptable": [
+        3.2284,
+        96.7
+      ]
+    }
+  }
+}

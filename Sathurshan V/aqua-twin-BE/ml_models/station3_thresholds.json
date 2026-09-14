@@ -1,0 +1,119 @@
+{
+  "station_id": "station3",
+  "species": "multispecies",
+  "row_count": 30940,
+  "parameters": {
+    "temperature": {
+      "mean": 30.0132,
+      "std": 7.2673,
+      "min": 14.5004,
+      "max": 45.0,
+      "p5": 17.3898,
+      "p95": 42.2085,
+      "data_optimal": [
+        24.6981,
+        35.46
+      ],
+      "acceptable": [
+        17.3898,
+        42.2085
+      ],
+      "species_optimal": [
+        24.0,
+        31.0
+      ]
+    },
+    "ph": {
+      "mean": 6.3275,
+      "std": 1.1445,
+      "min": 4.5001,
+      "max": 10.0,
+      "p5": 4.6841,
+      "p95": 8.6,
+      "data_optimal": [
+        5.4106,
+        7.0504
+      ],
+      "acceptable": [
+        4.6841,
+        8.6
+      ],
+      "species_optimal": [
+        6.5,
+        8.5
+      ]
+    },
+    "dissolved_oxygen": {
+      "mean": 8.6256,
+      "std": 4.9391,
+      "min": 0.0,
+      "max": 19.9998,
+      "p5": 2.0,
+      "p95": 18.1313,
+      "data_optimal": [
+        4.85,
+        12.2269
+      ],
+      "acceptable": [
+        2.0,
+        18.1313
+      ],
+      "species_optimal": [
+        5.0,
+        10.0
+      ]
+    },
+    "ammonia": {
+      "mean": 0.2406,
+      "std": 0.2932,
+      "min": 0.0,
+      "max": 1.872,
+      "p5": 0.0453,
+      "p95": 0.9001,
+      "data_optimal": [
+        0.076,
+        0.2198
+      ],
+      "acceptable": [
+        0.0453,
+        0.9001
+      ],
+      "species_optimal": [
+        0.0,
+        0.4
+      ]
+    },
+    "turbidity": {
+      "mean": 67.4349,
+      "std": 66.5202,
+      "min": 10.6121,
+      "max": 300.0,
+      "p5": 18.7727,
+      "p95": 240.4,
+      "data_optimal": [
+        29.9946,
+        59.0464
+      ],
+      "acceptable": [
+        18.7727,
+        240.4
+      ]
+    },
+    "nitrate": {
+      "mean": 67.5484,
+      "std": 40.0353,
+      "min": 0.0,
+      "max": 153.3952,
+      "p5": 12.748,
+      "p95": 138.8694,
+      "data_optimal": [
+        32.8774,
+        98.7
+      ],
+      "acceptable": [
+        12.748,
+        138.8694
+      ]
+    }
+  }
+}

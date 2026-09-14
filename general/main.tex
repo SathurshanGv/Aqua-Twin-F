@@ -1,0 +1,74 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{algorithm}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{shapes,arrows,positioning,fit,backgrounds,calc}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\setlength{\tabcolsep}{4pt}
+
+\begin{document}
+
+\title{AquaTwin: A Low-Cost IoT-Based Digital Twin Platform for Integrated Multi-Trophic Aquaculture Monitoring and Early Warning in Sri Lanka}
+
+\author{
+\IEEEauthorblockN{A. J. Vithushan}
+\IEEEauthorblockA{\textit{Department of Information Technology} \\
+\textit{SLIIT Northern Uni}\\
+Jaffna, Sri Lanka \\
+Email: vithushan@email.com}
+\and
+\IEEEauthorblockN{N. D. F. Nithushan}
+\IEEEauthorblockA{\textit{Department of Information Technology} \\
+\textit{SLIIT Northern Uni}\\
+Jaffna, Sri Lanka \\
+Email: nithushan@email.com}
+\and
+\IEEEauthorblockN{V. Sathurshan}
+\IEEEauthorblockA{\textit{Department of Information Technology} \\
+\textit{SLIIT Northern Uni}\\
+Jaffna, Sri Lanka \\
+Email: sathurshan@email.com}
+}
+
+\maketitle
+
+% ============================================================
+% Paper content - split into component files
+% Each file is in the sections/ directory
+% ============================================================
+
+\input{sections/00_frontmatter}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_methodology}
+\input{sections/04_experimental_results}
+\input{sections/05_system_evaluation}
+\input{sections/06_discussion}
+\input{sections/07_threats_validity}
+\input{sections/08_limitations_future}
+\input{sections/09_conclusion}
+
+% ============================================================
+% Bibliography
+% ============================================================
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,419 @@
+{
+  "scenario_validation": [
+    {
+      "template_id": "scenario_feeding_increase",
+      "template_name": "Increase Feeding by 20%",
+      "description": "Simulate the effect of increasing daily feed ration by 20%. Expected ammonia rise and faster fish growth.",
+      "adjustments": {
+        "feedingRatePercentChange": 20,
+        "aerationHoursChange": 0,
+        "stockDensityPercentChange": 0
+      },
+      "predicted_state": {
+        "dissolvedOxygen": 10.515,
+        "ammonia": 0.073,
+        "ph": 6.838,
+        "temperature": 26.237,
+        "turbidity": 30.161,
+        "nitrate": 23.333
+      },
+      "risk_level": "high",
+      "confidence": 0.82,
+      "recommendation": "[station1 / murrel] \u26a0\ufe0f This scenario creates high-risk conditions for Murrel. Consider a more moderate adjustment.\n- Increase aeration before implementing this change. Oxygen is low for this species.",
+      "projected_effects": {
+        "model_used": "rf",
+        "station": "station1",
+        "species": "murrel"
+      },
+      "latency_ms": 11819.6
+    },
+    {
+      "template_id": "scenario_aeration_off",
+      "template_name": "Aeration System Failure",
+      "description": "Simulate 6-hour aerator shutdown during warm afternoon.",
+      "adjustments": {
+        "feedingRatePercentChange": 0,
+        "aerationHoursChange": -6,
+        "stockDensityPercentChange": 0
+      },
+      "predicted_state": {
+        "dissolvedOxygen": 10.515,
+        "ammonia": 0.073,
+        "ph": 6.838,
+        "temperature": 26.237,
+        "turbidity": 30.161,
+        "nitrate": 23.333
+      },
+      "risk_level": "high",
+      "confidence": 0.82,
+      "recommendation": "[station1 / murrel] \u26a0\ufe0f This scenario creates high-risk conditions for Murrel. Consider a more moderate adjustment.\n- Increase aeration before implementing this change. Oxygen is low for this species.",
+      "projected_effects": {
+        "model_used": "rf",
+        "station": "station1",
+        "species": "murrel"
+      },
+      "latency_ms": 12347.4
+    },
+    {
+      "template_id": "scenario_high_density",
+      "template_name": "Overstocking (+50% Fish Density)",
+      "description": "Simulate adding 50% more fingerlings than recommended.",
+      "adjustments": {
+        "feedingRatePercentChange": 40,
+        "aerationHoursChange": 2,
+        "stockDensityPercentChange": 50
+      },
+      "predicted_state": {
+        "dissolvedOxygen": 10.515,
+        "ammonia": 0.073,
+        "ph": 6.838,
+        "temperature": 26.237,
+        "turbidity": 30.161,
+        "nitrate": 23.333
+      },
+      "risk_level": "high",
+      "confidence": 0.82,
+      "recommendation": "[station1 / murrel] \u26a0\ufe0f This scenario creates high-risk conditions for Murrel. Consider a more moderate adjustment.\n- Increase aeration before implementing this change. Oxygen is low for this species.\n- Phase stock density increases gradually over multiple days.",
+      "projected_effects": {
+        "model_used": "rf",
+        "station": "station1",
+        "species": "murrel"
+      },
+      "latency_ms": 13924.1
+    },
+    {
+      "template_id": "scenario_cold_shock",
+      "template_name": "Sudden Cold Snap",
+      "description": "Simulate overnight temperature drop of 8\u00b0C due to weather front.",
+      "adjustments": {
+        "feedingRatePercentChange": -30,
+        "aerationHoursChange": 0,
+        "stockDensityPercentChange": 0,
+        "temperatureOffsetCelsius": -8
+      },
+      "predicted_state": {
+        "dissolvedOxygen": 10.515,
+        "ammonia": 0.073,
+        "ph": 6.838,
+        "temperature": 26.237,
+        "turbidity": 30.161,
+        "nitrate": 23.333
+      },
+      "risk_level": "high",
+      "confidence": 0.82,
+      "recommendation": "[station1 / murrel] \u26a0\ufe0f This scenario creates high-risk conditions for Murrel. Consider a more moderate adjustment.\n- Increase aeration before implementing this change. Oxygen is low for this species.",
+      "projected_effects": {
+        "model_used": "rf",
+        "station": "station1",
+        "species": "murrel"
+      },
+      "latency_ms": 14217.4
+    },
+    {
+      "template_id": "scenario_algae_bloom",
+      "template_name": "Algae Bloom Event",
+      "description": "Simulate excessive algae growth causing daytime DO swings and night crashes.",
+      "adjustments": {
+        "feedingRatePercentChange": 0,
+        "aerationHoursChange": 4,
+        "stockDensityPercentChange": 0,
+        "turbidityOffsetNTU": 40
+      },
+      "predicted_state": {
+        "dissolvedOxygen": 10.515,
+        "ammonia": 0.073,
+        "ph": 6.838,
+        "temperature": 26.237,
+        "turbidity": 30.161,
+        "nitrate": 23.333
+      },
+      "risk_level": "high",
+      "confidence": 0.82,
+      "recommendation": "[station1 / murrel] \u26a0\ufe0f This scenario creates high-risk conditions for Murrel. Consider a more moderate adjustment.\n- Increase aeration before implementing this change. Oxygen is low for this species.",
+      "projected_effects": {
+        "model_used": "rf",
+        "station": "station1",
+        "species": "murrel"
+      },
+      "latency_ms": 14184.3
+    }
+  ],
+  "ablation_study": [
+    {
+      "template_name": "Increase Feeding by 20%",
+      "ml_predicted": {
+        "dissolvedOxygen": 10.515,
+        "ammonia": 0.073,
+        "ph": 6.838,
+        "temperature": 26.237,
+        "turbidity": 30.161,
+        "nitrate": 23.333
+      },
+      "ml_risk": "high",
+      "ml_confidence": 0.82,
+      "rules_predicted": {
+        "dissolvedOxygen": 10.515,
+        "ammonia": 0.073,
+        "ph": 6.838,
+        "temperature": 26.237,
+        "turbidity": 30.161,
+        "nitrate": 23.333
+      },
+      "rules_risk": "high",
+      "rules_confidence": 0.82,
+      "ml_latency_ms": 14731.3,
+      "rules_latency_ms": 14286.0
+    },
+    {
+      "template_name": "Aeration System Failure",
+      "ml_predicted": {
+        "dissolvedOxygen": 10.515,
+        "ammonia": 0.073,
+        "ph": 6.838,
+        "temperature": 26.237,
+        "turbidity": 30.161,
+        "nitrate": 23.333
+      },
+      "ml_risk": "high",
+      "ml_confidence": 0.82,
+      "rules_predicted": {
+        "dissolvedOxygen": 10.515,
+        "ammonia": 0.073,
+        "ph": 6.838,
+        "temperature": 26.237,
+        "turbidity": 30.161,
+        "nitrate": 23.333
+      },
+      "rules_risk": "high",
+      "rules_confidence": 0.82,
+      "ml_latency_ms": 14212.1,
+      "rules_latency_ms": 14413.0
+    },
+    {
+      "template_name": "Overstocking (+50% Fish Density)",
+      "ml_predicted": {
+        "dissolvedOxygen": 10.515,
+        "ammonia": 0.073,
+        "ph": 6.838,
+        "temperature": 26.237,
+        "turbidity": 30.161,
+        "nitrate": 23.333
+      },
+      "ml_risk": "high",
+      "ml_confidence": 0.82,
+      "rules_predicted": {
+        "dissolvedOxygen": 10.515,
+        "ammonia": 0.073,
+        "ph": 6.838,
+        "temperature": 26.237,
+        "turbidity": 30.161,
+        "nitrate": 23.333
+      },
+      "rules_risk": "high",
+      "rules_confidence": 0.82,
+      "ml_latency_ms": 15066.7,
+      "rules_latency_ms": 16130.8
+    },
+    {
+      "template_name": "Sudden Cold Snap",
+      "ml_predicted": {
+        "dissolvedOxygen": 10.515,
+        "ammonia": 0.073,
+        "ph": 6.838,
+        "temperature": 26.237,
+        "turbidity": 30.161,
+        "nitrate": 23.333
+      },
+      "ml_risk": "high",
+      "ml_confidence": 0.82,
+      "rules_predicted": {
+        "dissolvedOxygen": 10.515,
+        "ammonia": 0.073,
+        "ph": 6.838,
+        "temperature": 26.237,
+        "turbidity": 30.161,
+        "nitrate": 23.333
+      },
+      "rules_risk": "high",
+      "rules_confidence": 0.82,
+      "ml_latency_ms": 14882.1,
+      "rules_latency_ms": 15273.2
+    },
+    {
+      "template_name": "Algae Bloom Event",
+      "ml_predicted": {
+        "dissolvedOxygen": 10.515,
+        "ammonia": 0.073,
+        "ph": 6.838,
+        "temperature": 26.237,
+        "turbidity": 30.161,
+        "nitrate": 23.333
+      },
+      "ml_risk": "high",
+      "ml_confidence": 0.82,
+      "rules_predicted": {
+        "dissolvedOxygen": 10.515,
+        "ammonia": 0.073,
+        "ph": 6.838,
+        "temperature": 26.237,
+        "turbidity": 30.161,
+        "nitrate": 23.333
+      },
+      "rules_risk": "high",
+      "rules_confidence": 0.82,
+      "ml_latency_ms": 16221.1,
+      "rules_latency_ms": 15456.0
+    }
+  ],
+  "system_benchmarks": {
+    "water_quality_predictor": {
+      "runs_ms": [
+        495.8,
+        468.2,
+        464.5,
+        463.2,
+        407.9
+      ],
+      "mean_ms": 459.9,
+      "min_ms": 407.9,
+      "max_ms": 495.8
+    },
+    "fish_behavior_predictor": {
+      "runs_ms": [
+        376.4,
+        394.3,
+        396.3,
+        382.3,
+        390.6
+      ],
+      "mean_ms": 388.0,
+      "min_ms": 376.4,
+      "max_ms": 396.3
+    },
+    "scenario_predictor": {
+      "runs_ms": [
+        15874.6,
+        20255.8,
+        18752.0,
+        18048.3,
+        19669.7
+      ],
+      "mean_ms": 18520.1,
+      "min_ms": 15874.6,
+      "max_ms": 20255.8
+    }
+  },
+  "advisor_evaluation": {
+    "healthy": {
+      "description": "All parameters in optimal range",
+      "input_state": {
+        "ph": 7.8,
+        "dissolvedOxygen": 8.0,
+        "ammonia": 0.05,
+        "temperature": 28.0,
+        "turbidity": 30.0,
+        "nitrite": 0.02
+      },
+      "feeding_response": "excellent",
+      "stress_index": 0.0,
+      "fcr": 1.4,
+      "alerts": [],
+      "recommendations": [
+        "Conditions are optimal. Maintain current feeding schedule."
+      ],
+      "optimal_feeding_window": {
+        "start": "07:00",
+        "end": "09:00",
+        "note": "Standard morning feeding window."
+      },
+      "confidence": 0.9,
+      "latency_ms": 460.6
+    },
+    "moderate": {
+      "description": "DO low, ammonia elevated, temp high",
+      "input_state": {
+        "ph": 6.8,
+        "dissolvedOxygen": 5.0,
+        "ammonia": 0.4,
+        "temperature": 31.0,
+        "turbidity": 70.0,
+        "nitrite": 0.15
+      },
+      "feeding_response": "good",
+      "stress_index": 0.314,
+      "fcr": 1.75,
+      "alerts": [
+        {
+          "type": "low_oxygen",
+          "message": "Low DO (5.0 mg/L). Feeding activity and growth rate significantly reduced.",
+          "severity": "high"
+        }
+      ],
+      "recommendations": [
+        "Perform 20\u201330% water exchange to dilute ammonia."
+      ],
+      "optimal_feeding_window": {
+        "start": "06:00",
+        "end": "08:00",
+        "note": "Feed early to avoid peak heat stress."
+      },
+      "confidence": 0.837,
+      "latency_ms": 380.8
+    },
+    "critical": {
+      "description": "Multiple parameters in critical zone",
+      "input_state": {
+        "ph": 6.2,
+        "dissolvedOxygen": 3.0,
+        "ammonia": 0.8,
+        "temperature": 34.0,
+        "turbidity": 110.0,
+        "nitrite": 0.4
+      },
+      "feeding_response": "suppressed",
+      "stress_index": 0.809,
+      "fcr": 2.31,
+      "alerts": [
+        {
+          "type": "hypoxia",
+          "message": "Critical DO level (3.0 mg/L). Fish will surface-gulp, stop feeding, mass mortality risk.",
+          "severity": "critical"
+        },
+        {
+          "type": "ammonia_toxicity",
+          "message": "Elevated ammonia (0.8 mg/L). Gill damage, erratic swimming, reduced immunity.",
+          "severity": "high"
+        },
+        {
+          "type": "heat_stress",
+          "message": "High temperature (34.0\u00b0C). Increased oxygen demand, reduced appetite, disease susceptibility.",
+          "severity": "high"
+        },
+        {
+          "type": "poor_visibility",
+          "message": "High turbidity (110.0 NTU). Reduced feeding efficiency due to poor visibility.",
+          "severity": "medium"
+        },
+        {
+          "type": "compound_stress",
+          "message": "Multiple stressors detected simultaneously. Immediate water quality correction required.",
+          "severity": "critical"
+        }
+      ],
+      "recommendations": [
+        "Suspend feeding until water quality parameters are corrected.",
+        "Activate emergency aeration immediately.",
+        "Perform 20\u201330% water exchange to dilute ammonia.",
+        "Increase aeration (evaporative cooling effect).",
+        "Suggested daily ration under current conditions: 250.0g (normal: 500g)."
+      ],
+      "optimal_feeding_window": {
+        "start": "06:00",
+        "end": "08:00",
+        "note": "Feed early to avoid peak heat stress."
+      },
+      "confidence": 0.738,
+      "latency_ms": 391.2
+    }
+  }
+}

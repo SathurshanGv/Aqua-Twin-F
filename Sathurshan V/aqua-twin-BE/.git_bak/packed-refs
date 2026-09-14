@@ -1,0 +1,4 @@
+# pack-refs with: peeled fully-peeled sorted 
+25fe2d507703497c9b35ba92865eb158d4569ad0 refs/remotes/origin/dev
+25fe2d507703497c9b35ba92865eb158d4569ad0 refs/remotes/origin/main
+25fe2d507703497c9b35ba92865eb158d4569ad0 refs/remotes/origin/merged-branch

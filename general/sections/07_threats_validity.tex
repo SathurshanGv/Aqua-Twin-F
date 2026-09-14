@@ -1,0 +1,9 @@
+\section{Threats to Validity}
+
+\textbf{Internal validity:} The synthetic temperature rescaling applied to the Norwegian RAS data preserves correlation structure but does not introduce new physical measurements; the virtual DO model's tropical validity is unverified. The small clean dataset ($n = 118$) limits statistical power and increases overfitting risk.
+
+\textbf{External validity:} Per-station models were trained on freshwater pond data from Guntur, India, but the target deployment context is brackish-water IMTA farms in Jaffna and Mannar, Sri Lanka, involving different species, salinity, and climate. Generalizability requires pilot deployment with locally collected data.
+
+\textbf{Construct validity:} The virtual DO sensor predicts O$_2$ saturation (\%), not DO concentration (mg/L); applications requiring mg/L must not conflate the two. The stress index weights are derived from physiological literature but are not species-specific.
+
+\textbf{Conclusion validity:} Per-station models were evaluated on a single time-ordered split (cross-validation would violate temporal ordering). Negative $R^2$ values for several targets indicate the models cannot outperform a persistence baseline for those parameters.

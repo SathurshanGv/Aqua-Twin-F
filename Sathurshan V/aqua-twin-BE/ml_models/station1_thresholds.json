@@ -1,0 +1,119 @@
+{
+  "station_id": "station1",
+  "species": "murrel",
+  "row_count": 30028,
+  "parameters": {
+    "temperature": {
+      "mean": 24.6766,
+      "std": 5.214,
+      "min": 14.0,
+      "max": 42.0,
+      "p5": 16.35,
+      "p95": 33.0,
+      "data_optimal": [
+        20.2535,
+        28.74
+      ],
+      "acceptable": [
+        16.35,
+        33.0
+      ],
+      "species_optimal": [
+        24.0,
+        32.0
+      ]
+    },
+    "ph": {
+      "mean": 6.6258,
+      "std": 1.1386,
+      "min": 5.0,
+      "max": 8.9999,
+      "p5": 5.1,
+      "p95": 8.7,
+      "data_optimal": [
+        5.7,
+        7.5544
+      ],
+      "acceptable": [
+        5.1,
+        8.7
+      ],
+      "species_optimal": [
+        6.5,
+        8.0
+      ]
+    },
+    "dissolved_oxygen": {
+      "mean": 9.5631,
+      "std": 4.5591,
+      "min": 0.0,
+      "max": 19.9975,
+      "p5": 3.2,
+      "p95": 18.5169,
+      "data_optimal": [
+        6.603,
+        12.5938
+      ],
+      "acceptable": [
+        3.2,
+        18.5169
+      ],
+      "species_optimal": [
+        4.0,
+        9.0
+      ]
+    },
+    "ammonia": {
+      "mean": 0.0952,
+      "std": 0.2101,
+      "min": 0.0,
+      "max": 2.0,
+      "p5": 0.0,
+      "p95": 0.4,
+      "data_optimal": [
+        0.0234,
+        0.095
+      ],
+      "acceptable": [
+        0.0,
+        0.4
+      ],
+      "species_optimal": [
+        0.0,
+        0.5
+      ]
+    },
+    "turbidity": {
+      "mean": 36.219,
+      "std": 33.0765,
+      "min": 0.5,
+      "max": 299.9,
+      "p5": 15.5683,
+      "p95": 87.6,
+      "data_optimal": [
+        21.8684,
+        36.2867
+      ],
+      "acceptable": [
+        15.5683,
+        87.6
+      ]
+    },
+    "nitrate": {
+      "mean": 26.1714,
+      "std": 23.1937,
+      "min": 0.0,
+      "max": 140.0,
+      "p5": 2.849,
+      "p95": 76.165,
+      "data_optimal": [
+        12.0,
+        32.0
+      ],
+      "acceptable": [
+        2.849,
+        76.165
+      ]
+    }
+  }
+}
