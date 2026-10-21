@@ -18,6 +18,8 @@ export interface ChatSession {
   sessionId: string;
   farmId: string;
   pondId: string;
+  title: string;
+  speciesKey?: string;
   messages: Message[];
   createdAt: string;
   updatedAt: string;

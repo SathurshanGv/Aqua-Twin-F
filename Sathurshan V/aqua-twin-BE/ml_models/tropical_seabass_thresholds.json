@@ -1,0 +1,23 @@
+{
+  "species": "seabass",
+  "optimalPh": {
+    "min": 7.0,
+    "max": 8.0
+  },
+  "optimalTemperature": {
+    "min": 26,
+    "max": 32
+  },
+  "optimalDissolvedOxygen": {
+    "min": 5.0,
+    "max": 9.0
+  },
+  "optimalAmmonia": {
+    "min": 0,
+    "max": 0.3
+  },
+  "optimalTurbidity": {
+    "min": 10,
+    "max": 50
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "species": "mudcrab",
+  "optimalPh": {
+    "min": 7.5,
+    "max": 8.5
+  },
+  "optimalTemperature": {
+    "min": 28,
+    "max": 31
+  },
+  "optimalDissolvedOxygen": {
+    "min": 4.0,
+    "max": 8.0
+  },
+  "optimalAmmonia": {
+    "min": 0,
+    "max": 0.4
+  },
+  "optimalTurbidity": {
+    "min": 10,
+    "max": 80
+  }
+}

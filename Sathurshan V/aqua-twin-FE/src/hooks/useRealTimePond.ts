@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import api from '../api/axiosInstance';
 import { usePondStore } from '../store/usePondStore';
 import { getSocket, joinPondRoom, leavePondRoom } from '../services/websocketService';
-import type { PondState, PondHistoryPoint } from '../types';
+import type { PondState, PondHistoryPoint, DataSource } from '../types';
 
 // Generate fallback pond state when backend has no data
 function generateFallbackPondState(farmId: string, pondId: string): PondState {
@@ -30,7 +30,12 @@ function normalizeTimestamp(ts: unknown): string {
   return new Date().toISOString();
 }
 
+const VALID_SOURCES: DataSource[] = ['real_sensor', 'virtual_sensor', 'manual_test', 'simulated', 'upstash', 'thingspeak'];
+
 function mapPayloadToPondState(payload: Record<string, unknown>, farmId: string, pondId: string): PondState {
+  const source = VALID_SOURCES.includes(payload.source as DataSource)
+    ? (payload.source as DataSource)
+    : 'real_sensor';
   return {
     pondId: (payload.pondId as string) ?? pondId,
     farmId: (payload.farmId as string) ?? farmId,
@@ -38,8 +43,11 @@ function mapPayloadToPondState(payload: Record<string, unknown>, farmId: string,
     temperature: (payload.temperature as number) ?? 0,
     ph: (payload.ph as number) ?? 0,
     dissolvedOxygen: (payload.dissolvedOxygen as number) ?? 0,
-    ammonia: (payload.ammonia as number) ?? 0,
-    turbidity: (payload.turbidity as number) ?? 0,
+    // Optional params keep undefined when absent so cards show '--',
+    // never a fabricated 0.
+    ammonia: payload.ammonia as number | undefined,
+    turbidity: payload.turbidity as number | undefined,
+    nitrite: payload.nitrite as number | undefined,
     nitrate: payload.nitrate as number | undefined,
     salinity: payload.salinity as number | undefined,
     manganese: payload.manganese as number | undefined,
@@ -47,7 +55,8 @@ function mapPayloadToPondState(payload: Record<string, unknown>, farmId: string,
     fishLength: payload.fishLength as number | undefined,
     fishWeight: payload.fishWeight as number | undefined,
     feedRate: payload.feedRate as number | undefined,
-    source: ((payload.source as string) === 'simulated' ? 'simulated' : 'real_sensor'),
+    source,
+    dataQuality: payload.dataQuality as PondState['dataQuality'],
   };
 }
 
@@ -65,7 +74,7 @@ export function useRealTimePond(farmId: string, pondId: string) {
 
     async function fetchLatest() {
       try {
-        const { data } = await api.get(`/farms/${farmId}/ponds/${pondId}`);
+        const { data } = await api.get(`/farms/${farmId}/ponds/${pondId}/public`);
         const payload = data.data || data;
         const pondState = mapPayloadToPondState(payload, farmId, pondId);
         setCurrentPond(pondState);
@@ -93,7 +102,7 @@ export function useRealTimePond(farmId: string, pondId: string) {
 
     async function fetchHistory() {
       try {
-        const { data } = await api.get(`/farms/${farmId}/ponds/${pondId}/history?limit=50`);
+        const { data } = await api.get(`/farms/${farmId}/ponds/${pondId}/history/public?limit=50`);
         const items = (data.data || data) as PondHistoryPoint[];
         const history = items.map((item) => ({
           ...item,

@@ -1,0 +1,112 @@
+# render.yaml — Render blueprint for the full Aqua Twin stack.
+# Apply: Render dashboard → New → Blueprint → connect the Aqua-Twin-F repo.
+# Secrets are marked sync:false — Render prompts for them at apply time.
+#
+# Notes:
+#  - Render private networking: services reach each other at
+#    http://<service-name>:<PORT> inside the same region.
+#  - aqua-twin-be needs a persistent disk for ml_models — disks require
+#    a PAID plan (starter). On free, the service still runs on the models
+#    baked into the image (predictor scripts + scalers; large RF .joblib
+#    files must be uploaded via the Render shell after deploy).
+#  - aqua-twin-web serves the Expo bundle baked under public/ — its
+#    API_BASE_URL was compiled for the Railway domain, so for a pure
+#    Render deployment re-export the FE with the Render URL first.
+
+services:
+  # ── Aquavolt gateway: polls ThingSpeak + consumes Upstash → validates
+  #    → predicts DO → syncs to aqua-twin-be ─────────────────────────────
+  - type: web
+    name: aquavolt-backend
+    runtime: docker
+    dockerfilePath: "Vithusan J & Nithusan/Aquavolt/backend/Dockerfile"
+    dockerContext: "Vithusan J & Nithusan/Aquavolt/backend"
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: NODE_ENV
+        value: production
+      - key: PYTHON_PATH
+        value: python3
+      - key: TS_CHANNEL_ID
+        value: "3497183"
+      - key: TS_POLL_INTERVAL_MS
+        value: "20000"
+      - key: UPSTASH_QUEUE_KEY
+        value: pond:readings
+      - key: SYNC_TO_AQUATWIN
+        value: "true"
+      - key: AQUATWIN_FARM_ID
+        value: aquavolt-farm
+      - key: AQUATWIN_POND_ID
+        value: aquavolt-pond-1
+      - key: AQUATWIN_BE_URL
+        value: http://aqua-twin-be:8080        # Render private network
+      - key: SIM_READING_URL
+        value: https://aqua-sim-pi.vercel.app/api/reading
+      # secrets — Render prompts for values at blueprint apply:
+      - key: TS_READ_API_KEY
+        sync: false
+      - key: UPSTASH_REDIS_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+
+  # ── AquaTwin backend: ingest → MongoDB → Socket.IO ───────────────────
+  - type: web
+    name: aqua-twin-be
+    runtime: docker
+    dockerfilePath: "Sathurshan V/aqua-twin-BE/Dockerfile"
+    dockerContext: "Sathurshan V/aqua-twin-BE"
+    plan: starter                                # required for the models disk
+    healthCheckPath: /health
+    disk:
+      name: ml-models
+      mountPath: /app/ml_models
+      sizeGB: 1
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: NODE_ENV
+        value: production
+      - key: PYTHON_PATH
+        value: python3
+      - key: ML_MODELS_PATH
+        value: /app/ml_models
+      - key: MOCK_MODE
+        value: "false"
+      - key: AQUAVOLT_INGEST_PUBLIC
+        value: "true"
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      # secrets:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+
+  # ── Web frontend + reverse proxy (browser → this → private network) ──
+  - type: web
+    name: aqua-twin-web
+    runtime: docker
+    dockerfilePath: aqua-twin-web/Dockerfile
+    dockerContext: aqua-twin-web
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: BACKEND_SERVICE
+        value: aqua-twin-be                      # http://aqua-twin-be:8080
+      - key: GATEWAY_SERVICE
+        value: aquavolt-backend                  # http://aquavolt-backend:8080

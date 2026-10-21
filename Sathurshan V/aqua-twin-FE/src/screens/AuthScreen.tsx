@@ -10,8 +10,11 @@ import {
   StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { MOCK_AUTH } from '@env';
 import { login, register } from '../services/authService';
 import { useAuthStore } from '../store/useAuthStore';
+
+const mockAuthOn = MOCK_AUTH === 'true' || MOCK_AUTH === true;
 
 export const AuthScreen: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -141,6 +144,20 @@ export const AuthScreen: React.FC = () => {
       fontSize: 14,
       textAlign: 'center',
     },
+    hintBox: {
+      backgroundColor: '#E0F2FE',
+      borderWidth: 1,
+      borderColor: '#BAE6FD',
+      borderRadius: 8,
+      padding: 10,
+      marginBottom: 16,
+    },
+    hintText: {
+      color: '#075985',
+      fontSize: 12,
+      textAlign: 'center',
+      fontWeight: '500',
+    },
   });
 
   return (
@@ -159,6 +176,13 @@ export const AuthScreen: React.FC = () => {
           {error && (
             <View style={styles.errorBox}>
               <Text style={styles.errorText}>{error}</Text>
+            </View>
+          )}
+
+          {mockAuthOn && (
+            <View style={styles.hintBox}>
+              <Text style={styles.hintText}>Demo login</Text>
+              <Text style={styles.hintText}>farmer@aquatwin.com / aqua123</Text>
             </View>
           )}
 
@@ -236,7 +260,8 @@ export const AuthScreen: React.FC = () => {
           </TouchableOpacity>
         </View>
 
-        {/* Toggle */}
+        {/* Toggle — hidden in demo mode (sign-up disabled) */}
+        {!mockAuthOn && (
         <TouchableOpacity
           onPress={() => {
             setIsLogin(!isLogin);
@@ -251,6 +276,7 @@ export const AuthScreen: React.FC = () => {
             </Text>
           </Text>
         </TouchableOpacity>
+        )}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

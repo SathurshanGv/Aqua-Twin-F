@@ -2,8 +2,11 @@ import { Request, Response } from 'express';
 import { getAdvisorResponse, getAdvisorResponseWithState } from '../services/geminiService';
 import { success, error } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/helpers';
-import { PondState } from '../types';
-import { isMockMode, mockAdvisorResponse } from '../utils/mockMode';
+import { PondState, AdvisorResponse, RiskLevel } from '../types';
+import { isMockMode } from '../utils/mockMode';
+import { calculateRisk, overallRiskLevel } from '../utils/calculations';
+import { env } from '../config/env';
+import { logger } from '../utils/logger';
 
 export const getAdvice = asyncHandler(async (req: Request, res: Response) => {
   const { farmId, pondId, query } = req.body;
@@ -18,7 +21,7 @@ export const getAdvice = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getAdviceWithState = asyncHandler(async (req: Request, res: Response) => {
-  const { pondState, query } = req.body;
+  const { pondState, query, speciesKey, conversationHistory, scenarioContext } = req.body;
 
   if (!pondState || !query) {
     error(res, 'pondState and query are required', 400);
@@ -26,7 +29,46 @@ export const getAdviceWithState = asyncHandler(async (req: Request, res: Respons
   }
 
   if (isMockMode()) {
-    success(res, mockAdvisorResponse());
+    // If a real Gemini API key is configured, use it even in mock mode.
+    // Mock advice is the fallback only when the key is missing or Gemini fails.
+    const hasRealGeminiKey = !!env.GEMINI_API_KEY
+      && env.GEMINI_API_KEY !== 'your-gemini-api-key'
+      && env.GEMINI_API_KEY !== 'your_gemini_api_key';
+
+    if (hasRealGeminiKey) {
+      try {
+        const state: PondState = {
+          ...pondState,
+          timestamp: new Date(pondState.timestamp || Date.now()),
+        };
+        const response = await getAdvisorResponseWithState(state, query, {
+          speciesKey,
+          conversationHistory,
+          scenarioContext,
+        });
+        success(res, response);
+        return;
+      } catch (err) {
+        logger.warn('Gemini call failed in mock mode, falling back to mock advice', err);
+      }
+    }
+
+    // Mock fallback (no API key or Gemini failed)
+    const state: PondState = {
+      ...pondState,
+      timestamp: new Date(pondState.timestamp || Date.now()),
+    };
+    const risk = calculateRisk(state);
+    const riskLevel = overallRiskLevel(risk);
+    const species = speciesKey ?? 'tilapia';
+    const advice = `[Mock mode] For ${species}: pH ${state.ph}, DO ${state.dissolvedOxygen} mg/L, temp ${state.temperature}°C. Risk: ${riskLevel}. In response to "${query}": monitor parameters regularly and adjust feeding/aeration as needed.`;
+    const mockResponse: AdvisorResponse = {
+      advice,
+      riskLevel,
+      actionItems: getMockActions(riskLevel),
+      confidence: 0.7,
+    };
+    success(res, mockResponse);
     return;
   }
 
@@ -35,6 +77,20 @@ export const getAdviceWithState = asyncHandler(async (req: Request, res: Respons
     timestamp: new Date(pondState.timestamp || Date.now()),
   };
 
-  const response = await getAdvisorResponseWithState(state, query);
+  const response = await getAdvisorResponseWithState(state, query, {
+    speciesKey,
+    conversationHistory,
+    scenarioContext,
+  });
   success(res, response);
 });
+
+function getMockActions(riskLevel: RiskLevel): string[] {
+  const actions: Record<RiskLevel, string[]> = {
+    low: ['Continue regular monitoring', 'Log daily measurements'],
+    medium: ['Increase monitoring frequency', 'Check aeration systems', 'Review feeding schedule'],
+    high: ['Immediate water quality check required', 'Activate backup aeration', 'Consider partial water change'],
+    critical: ['EMERGENCY: Immediate water change', 'Maximize aeration', 'Contact aquaculture specialist'],
+  };
+  return actions[riskLevel] || actions.medium;
+}

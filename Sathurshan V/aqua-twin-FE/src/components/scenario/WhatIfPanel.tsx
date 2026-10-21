@@ -1,8 +1,9 @@
-import React, { useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import React, { useState, useCallback, useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, PanResponder, LayoutChangeEvent } from 'react-native';
 import { Button } from '../common/Button';
 import { PresetScenarios } from '../../constants/scenarios';
 import { Colors, Spacing, Typography, BorderRadius, Shadow } from '../../constants/theme';
+import { usePondsData, PONDS_DATA_ADJUSTMENTS, THINGSPEAK_ADJUSTMENTS } from '../../constants/scenarioConfig';
 import type { ScenarioAdjustment } from '../../types';
 
 const PRESET_ICONS: Record<string, string> = {
@@ -139,15 +140,37 @@ const styles = StyleSheet.create({
     height: 6,
     backgroundColor: Colors.gray200,
     borderRadius: BorderRadius.full,
-    overflow: 'hidden',
   },
   trackFill: {
-    height: '100%',
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
     borderRadius: BorderRadius.full,
   },
   trackFillPositive: { backgroundColor: Colors.error },
   trackFillNegative: { backgroundColor: Colors.success },
   trackFillZero: { backgroundColor: Colors.gray300 },
+  thumb: {
+    position: 'absolute',
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: Colors.surface,
+    borderWidth: 3,
+    borderColor: Colors.primary,
+    top: -8,
+    marginLeft: -11,
+    ...Shadow.sm,
+  },
+  centerMark: {
+    position: 'absolute',
+    left: '50%',
+    top: 0,
+    bottom: 0,
+    width: 2,
+    backgroundColor: Colors.gray400,
+    opacity: 0.4,
+  },
   divider: {
     height: 1,
     backgroundColor: Colors.borderLight,
@@ -199,7 +222,7 @@ const styles = StyleSheet.create({
 });
 
 interface WhatIfPanelProps {
-  onRun: (adjustments: ScenarioAdjustment, durationHours: number) => void;
+  onRun: (adjustments: ScenarioAdjustment, durationHours: number, usePondsData?: boolean) => void;
   loading?: boolean;
 }
 
@@ -216,16 +239,67 @@ interface StepperRowProps {
 const StepperRow: React.FC<StepperRowProps> = ({
   label, value, onChange, step = 5, unit = '', min = -100, max = 100,
 }) => {
+  const trackWidthRef = useRef(0);
   const dec = useCallback(() => onChange(Math.max(min, value - step)), [value, step, min, onChange]);
   const inc = useCallback(() => onChange(Math.min(max, value + step)), [value, step, max, onChange]);
 
   const isPos = value > 0;
   const isNeg = value < 0;
-  const fillPct = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
+
+  // Bipolar position: 0 is dead center. Left half covers [min..0], right half [0..max].
+  // thumbPct is the thumb's position along the track (0..100).
+  const thumbPct =
+    value === 0 ? 50
+    : value > 0 ? 50 + (value / max) * 50
+    : 50 - (Math.abs(value) / Math.abs(min)) * 50;
+
+  // Fill: drawn from center outward to the thumb.
+  // Positive → fill spans [50% .. thumbPct] (right side, red).
+  // Negative → fill spans [thumbPct .. 50%] (left side, green).
+  const fillLeft = isPos ? '50%' : `${thumbPct}%`;
+  const fillWidth = isPos ? `${thumbPct - 50}%` : `${50 - thumbPct}%`;
 
   const badgeStyle = isPos ? styles.stepperValueBadgePositive : isNeg ? styles.stepperValueBadgeNegative : styles.stepperValueBadgeZero;
   const textStyle = isPos ? styles.stepperValuePositive : isNeg ? styles.stepperValueNegative : styles.stepperValueZero;
   const fillStyle = isPos ? styles.trackFillPositive : isNeg ? styles.trackFillNegative : styles.trackFillZero;
+
+  // Convert a touch X (relative to track) into a snapped value.
+  const updateFromX = useCallback((x: number) => {
+    const w = trackWidthRef.current;
+    if (w <= 0) return;
+    const pct = Math.max(0, Math.min(100, (x / w) * 100));
+    let raw: number;
+    if (pct >= 50) {
+      // right half → [0 .. max]
+      raw = ((pct - 50) / 50) * max;
+    } else {
+      // left half → [min .. 0]
+      raw = -((50 - pct) / 50) * Math.abs(min);
+    }
+    // snap to step
+    const snapped = Math.round(raw / step) * step;
+    const clamped = Math.max(min, Math.min(max, snapped));
+    if (clamped !== value) onChange(clamped);
+  }, [min, max, step, value, onChange]);
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: (evt) => {
+        const x = evt.nativeEvent.locationX;
+        updateFromX(x);
+      },
+      onPanResponderMove: (evt) => {
+        const x = evt.nativeEvent.locationX;
+        updateFromX(x);
+      },
+    })
+  ).current;
+
+  const onTrackLayout = (e: LayoutChangeEvent) => {
+    trackWidthRef.current = e.nativeEvent.layout.width;
+  };
 
   return (
     <View style={styles.stepperContainer}>
@@ -241,8 +315,23 @@ const StepperRow: React.FC<StepperRowProps> = ({
         <TouchableOpacity onPress={dec} style={styles.stepperBtn} activeOpacity={0.7}>
           <Text style={styles.stepperBtnText}>−</Text>
         </TouchableOpacity>
-        <View style={styles.track}>
-          <View style={[styles.trackFill, fillStyle, { width: `${fillPct}%` }]} />
+        <View
+          style={styles.track}
+          onLayout={onTrackLayout}
+          {...panResponder.panHandlers}
+        >
+          {/* Center marker (0) */}
+          <View style={styles.centerMark} />
+          {/* Fill from center to thumb */}
+          <View
+            style={[
+              styles.trackFill,
+              fillStyle,
+              { left: fillLeft, width: fillWidth } as any,
+            ]}
+          />
+          {/* Draggable thumb */}
+          <View style={[styles.thumb, { left: `${thumbPct}%` } as any]} />
         </View>
         <TouchableOpacity onPress={inc} style={styles.stepperBtn} activeOpacity={0.7}>
           <Text style={styles.stepperBtnText}>+</Text>
@@ -273,7 +362,7 @@ export const WhatIfPanel: React.FC<WhatIfPanelProps> = ({ onRun, loading = false
       ([k, v]) => !['stationId', 'speciesKey'].includes(k) && v !== 0 && v !== undefined
     );
     if (meaningful.length === 0) return;
-    onRun(adjustments, durationHours);
+    onRun(adjustments, durationHours, usePondsData);
   };
 
   const hasAdjustments = Object.entries(adjustments).some(
@@ -314,36 +403,18 @@ export const WhatIfPanel: React.FC<WhatIfPanelProps> = ({ onRun, loading = false
       {/* Manual Adjustments */}
       <Text style={styles.sectionLabel}>Manual Adjustments</Text>
       <View style={styles.adjustmentsCard}>
-        <StepperRow
-          label="Feeding Rate"
-          value={adjustments.feedingRatePercentChange ?? 0}
-          onChange={(v) => updateField('feedingRatePercentChange', v)}
-          step={10} unit="%" min={-50} max={100}
-        />
-        <StepperRow
-          label="Aeration Hours"
-          value={adjustments.aerationHoursChange ?? 0}
-          onChange={(v) => updateField('aerationHoursChange', v)}
-          step={1} unit="h" min={-12} max={12}
-        />
-        <StepperRow
-          label="Stock Density"
-          value={adjustments.stockDensityPercentChange ?? 0}
-          onChange={(v) => updateField('stockDensityPercentChange', v)}
-          step={10} unit="%" min={-50} max={200}
-        />
-        <StepperRow
-          label="Temperature Offset"
-          value={adjustments.temperatureOffsetCelsius ?? 0}
-          onChange={(v) => updateField('temperatureOffsetCelsius', v)}
-          step={1} unit="°C" min={-5} max={10}
-        />
-        <StepperRow
-          label="Turbidity Offset"
-          value={adjustments.turbidityOffsetNTU ?? 0}
-          onChange={(v) => updateField('turbidityOffsetNTU', v)}
-          step={5} unit=" NTU" min={-20} max={100}
-        />
+        {(usePondsData ? PONDS_DATA_ADJUSTMENTS : THINGSPEAK_ADJUSTMENTS).map((adj) => (
+          <StepperRow
+            key={adj.key}
+            label={adj.label}
+            value={Number(adjustments[adj.key] ?? 0)}
+            onChange={(v) => updateField(adj.key, v)}
+            step={adj.step}
+            unit={adj.unit}
+            min={adj.min}
+            max={adj.max}
+          />
+        ))}
 
         <View style={styles.divider} />
 

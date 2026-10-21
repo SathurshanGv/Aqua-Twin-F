@@ -1,0 +1,23 @@
+{
+  "species": "tilapia",
+  "optimalPh": {
+    "min": 6.5,
+    "max": 8.5
+  },
+  "optimalTemperature": {
+    "min": 26,
+    "max": 32
+  },
+  "optimalDissolvedOxygen": {
+    "min": 4.0,
+    "max": 8.0
+  },
+  "optimalAmmonia": {
+    "min": 0,
+    "max": 0.5
+  },
+  "optimalTurbidity": {
+    "min": 0,
+    "max": 40
+  }
+}

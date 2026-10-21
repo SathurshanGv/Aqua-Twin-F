@@ -39,11 +39,13 @@ scaler = None
 try:
     import joblib
     import numpy as np
+    import warnings
+    warnings.filterwarnings('ignore')
     if os.path.exists(MODEL_PATH) and os.path.exists(SCALER_PATH):
         model = joblib.load(MODEL_PATH)
         scaler = joblib.load(SCALER_PATH)
         USE_ML_MODEL = True
-except ImportError:
+except Exception:
     pass
 
 

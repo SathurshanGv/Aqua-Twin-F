@@ -37,6 +37,7 @@ export default function Dashboard() {
   // ── Live data ──
   const [data, setData] = useState<SensorData>({ temperature: 28.2, pH: 7.4, predicted_do: 89.5, state: 'Healthy' });
   const [doHistory, setDoHistory] = useState<number[]>([89.5, 90.1, 88.7, 91.2, 89.8, 90.5, 88.2, 89.9]);
+  const [rejectedAlert, setRejectedAlert] = useState<string | null>(null);
 
   useEffect(() => {
     const socket = io(AQUAVOLT_BE_URL);
@@ -44,8 +45,18 @@ export default function Dashboard() {
       setData(d);
       setDoHistory(prev => [...prev, d.predicted_do].slice(-12));
     });
+    socket.on('sensor_rejected', (d: { entryId: number; reason: string }) => {
+      setRejectedAlert(`Reading #${d.entryId} rejected: ${d.reason.replace(/_/g, ' ')}`);
+    });
     return () => { socket.disconnect(); };
   }, []);
+
+  // Auto-clear the reject warning after a few seconds
+  useEffect(() => {
+    if (!rejectedAlert) return;
+    const t = setTimeout(() => setRejectedAlert(null), 6000);
+    return () => clearTimeout(t);
+  }, [rejectedAlert]);
 
   // ── Scenario Prediction Engine ──
   // Base state sliders (current conditions)
@@ -183,9 +194,17 @@ export default function Dashboard() {
                 <span>Real-time aquaculture monitoring</span>
               </p>
             </div>
-            <div className={`px-4 py-1.5 rounded-full border text-xs font-semibold flex items-center space-x-2 ${statusClass}`}>
-              <Activity size={12} />
-              <span>AI Status: {statusText}</span>
+            <div className="flex flex-col items-end space-y-1.5">
+              <div className={`px-4 py-1.5 rounded-full border text-xs font-semibold flex items-center space-x-2 ${statusClass}`}>
+                <Activity size={12} />
+                <span>AI Status: {statusText}</span>
+              </div>
+              {rejectedAlert && (
+                <div className="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-semibold text-amber-700 flex items-center space-x-1.5">
+                  <AlertTriangle size={11} />
+                  <span>{rejectedAlert}</span>
+                </div>
+              )}
             </div>
           </div>
 

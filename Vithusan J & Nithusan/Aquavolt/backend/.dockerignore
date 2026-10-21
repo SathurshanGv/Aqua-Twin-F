@@ -1,0 +1,7 @@
+node_modules
+.env
+server.log
+*.log
+__pycache__
+.ipynb_checkpoints
+updated_aquaculture_virtual_sensor_pipeline.ipynb

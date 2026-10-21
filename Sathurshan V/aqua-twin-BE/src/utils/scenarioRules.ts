@@ -16,9 +16,10 @@ export function runRuleBasedScenario(
 ): RuleBasedPrediction {
   let ph = currentState.ph;
   let dissolvedOxygen = currentState.dissolvedOxygen;
-  let ammonia = currentState.ammonia;
+  // Unmeasured params get documented simulation baselines (not stored anywhere).
+  let ammonia = currentState.ammonia ?? 0.1;
   let temperature = currentState.temperature;
-  let turbidity = currentState.turbidity;
+  let turbidity = currentState.turbidity ?? 20;
   let nitrite = currentState.nitrite ?? 0;
 
   const projectedEffects: Record<string, ProjectedEffect> = {};
@@ -37,7 +38,7 @@ export function runRuleBasedScenario(
 
     projectedEffects['ammonia'] = effect(
       feedChange > 0 ? 'increase' : 'decrease',
-      Math.round(Math.abs(ammoniaIncrease / currentState.ammonia) * 100),
+      Math.round(Math.abs(ammoniaIncrease / (currentState.ammonia || 0.1)) * 100),
       feedChange > 0
         ? 'Higher feeding increases organic waste decomposition, raising ammonia levels.'
         : 'Reduced feeding lowers organic load, decreasing ammonia production.'

@@ -2,9 +2,9 @@ export interface PondMetrics {
   ph: number;
   temperature: number;
   dissolvedOxygen: number;
-  ammonia: number;
-  nitrite: number;
-  turbidity: number;
+  ammonia?: number;
+  nitrite?: number;
+  turbidity?: number;
   salinity?: number;
 }
 
@@ -13,7 +13,7 @@ type RiskLevelShort = 'low' | 'medium' | 'high';
 export interface RiskFactors {
   phRisk: RiskLevelShort;
   oxygenRisk: RiskLevelShort;
-  ammoniaRisk: RiskLevelShort;
+  ammoniaRisk?: RiskLevelShort;
   temperatureRisk: RiskLevelShort;
   turbidityRisk?: RiskLevelShort;
   nitriteRisk?: RiskLevelShort;
@@ -67,10 +67,12 @@ export function calculateRisk(metrics: PondMetrics): RiskFactors {
   return {
     phRisk: assessPhRisk(metrics.ph),
     oxygenRisk: assessOxygenRisk(metrics.dissolvedOxygen),
-    ammoniaRisk: assessAmmoniaRisk(metrics.ammonia),
+    // Risk factors are computed only for params that were actually measured —
+    // an absent sensor shouldn't silently score as 'low'.
+    ammoniaRisk: metrics.ammonia !== undefined ? assessAmmoniaRisk(metrics.ammonia) : undefined,
     temperatureRisk: assessTemperatureRisk(metrics.temperature),
-    turbidityRisk: assessTurbidityRisk(metrics.turbidity),
-    nitriteRisk: assessNitriteRisk(metrics.nitrite),
+    turbidityRisk: metrics.turbidity !== undefined ? assessTurbidityRisk(metrics.turbidity) : undefined,
+    nitriteRisk: metrics.nitrite !== undefined ? assessNitriteRisk(metrics.nitrite) : undefined,
   };
 }
 
@@ -138,17 +140,20 @@ export function calculateStabilityBonus(trends: TrendData): number {
 export function calculateFarmReadinessScore(metrics: PondMetrics, trends?: TrendData): number {
   const risk = calculateRisk(metrics);
 
-  const weights = { oxygen: 30, ammonia: 20, ph: 20, temperature: 15, turbidity: 10, nitrite: 5 };
   const scoreMap: Record<string, number> = { low: 100, medium: 60, high: 20 };
 
-  const baseScore =
-    (scoreMap[risk.oxygenRisk] * weights.oxygen +
-      scoreMap[risk.ammoniaRisk] * weights.ammonia +
-      scoreMap[risk.phRisk] * weights.ph +
-      scoreMap[risk.temperatureRisk] * weights.temperature +
-      scoreMap[risk.turbidityRisk ?? 'low'] * weights.turbidity +
-      scoreMap[risk.nitriteRisk ?? 'low'] * weights.nitrite) /
-    100;
+  // Weights are renormalized over the params actually present, so a missing
+  // sensor neither inflates nor deflates the score.
+  const entries: [RiskLevelShort, number][] = [
+    [risk.oxygenRisk, 30],
+    [risk.phRisk, 20],
+    [risk.temperatureRisk, 15],
+    ...(risk.ammoniaRisk ? ([[risk.ammoniaRisk, 20]] as [RiskLevelShort, number][]) : []),
+    ...(risk.turbidityRisk ? ([[risk.turbidityRisk, 10]] as [RiskLevelShort, number][]) : []),
+    ...(risk.nitriteRisk ? ([[risk.nitriteRisk, 5]] as [RiskLevelShort, number][]) : []),
+  ];
+  const totalWeight = entries.reduce((s, [, w]) => s + w, 0);
+  const baseScore = entries.reduce((s, [r, w]) => s + scoreMap[r] * w, 0) / totalWeight;
 
   const trendPenalty = trends ? calculateTrendPenalty(trends) : 0;
   const stabilityBonus = trends ? calculateStabilityBonus(trends) : 0;
@@ -158,9 +163,11 @@ export function calculateFarmReadinessScore(metrics: PondMetrics, trends?: Trend
 }
 
 export function overallRiskLevel(risk: RiskFactors): 'low' | 'medium' | 'high' | 'critical' {
-  const primaryLevels = [risk.phRisk, risk.oxygenRisk, risk.ammoniaRisk, risk.temperatureRisk];
   const allLevels = [
-    ...primaryLevels,
+    risk.phRisk,
+    risk.oxygenRisk,
+    risk.temperatureRisk,
+    ...(risk.ammoniaRisk ? [risk.ammoniaRisk] : []),
     ...(risk.turbidityRisk ? [risk.turbidityRisk] : []),
     ...(risk.nitriteRisk ? [risk.nitriteRisk] : []),
   ];

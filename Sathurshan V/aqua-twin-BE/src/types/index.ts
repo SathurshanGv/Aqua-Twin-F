@@ -20,16 +20,27 @@ export interface PondState {
   pondId: string;
   farmId: string;
   timestamp: Date;
+  entryId?: number;
   ph: number;
   temperature: number;
   dissolvedOxygen: number;
-  ammonia: number;
-  nitrite: number;
-  turbidity: number;
+  ammonia?: number;
+  nitrite?: number;
+  turbidity?: number;
   salinity?: number;
   fishCount?: number;
   feedRate?: number;
   imageUrls?: string[];
+  source?: string;
+  dataQuality?: 'good' | 'low_confidence';
+}
+
+export interface SensorHealth {
+  status: 'ok' | 'degraded' | 'offline' | 'unknown';
+  since?: string;
+  consecutiveRejects?: number;
+  lastReason?: string | null;
+  lastAcceptedAt?: string | null;
 }
 
 export interface ScenarioAdjustment {
@@ -84,12 +95,12 @@ export interface FarmReadiness {
     ph: number;
     temperature: number;
     dissolvedOxygen: number;
-    ammonia: number;
+    ammonia?: number;
   };
   riskFactors: {
     phRisk: RiskLevel;
     oxygenRisk: RiskLevel;
-    ammoniaRisk: RiskLevel;
+    ammoniaRisk?: RiskLevel;
     temperatureRisk: RiskLevel;
     turbidityRisk?: RiskLevel;
     nitriteRisk?: RiskLevel;

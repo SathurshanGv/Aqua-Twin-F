@@ -4,12 +4,13 @@ export interface PondReadingDocument extends Document {
   pondId: string;
   farmId: string;
   timestamp: Date;
+  entryId?: number;
   temperature: number;
   ph: number;
   dissolvedOxygen: number;
-  ammonia: number;
+  ammonia?: number;
   nitrite?: number;
-  turbidity: number;
+  turbidity?: number;
   salinity?: number;
   manganese?: number;
   population?: number;
@@ -17,6 +18,7 @@ export interface PondReadingDocument extends Document {
   fishWeight?: number;
   feedRate?: number;
   source: string;
+  dataQuality?: 'good' | 'low_confidence';
   imageUrls?: string[];
 }
 
@@ -25,12 +27,16 @@ const PondReadingSchema = new Schema<PondReadingDocument>(
     pondId: { type: String, required: true, index: true },
     farmId: { type: String, required: true, index: true },
     timestamp: { type: Date, required: true, default: Date.now, index: true },
+    // ThingSpeak entry_id when the reading originated from that channel —
+    // lets the backfill dedupe idempotently.
+    entryId: { type: Number },
     temperature: { type: Number, required: true },
     ph: { type: Number, required: true },
     dissolvedOxygen: { type: Number, required: true },
-    ammonia: { type: Number, required: true },
+    // Optional — stored only when a real sensor supplies them; never defaulted.
+    ammonia: { type: Number },
     nitrite: { type: Number },
-    turbidity: { type: Number, required: true },
+    turbidity: { type: Number },
     salinity: { type: Number },
     manganese: { type: Number },
     population: { type: Number },
@@ -38,6 +44,7 @@ const PondReadingSchema = new Schema<PondReadingDocument>(
     fishWeight: { type: Number },
     feedRate: { type: Number },
     source: { type: String, default: 'real_sensor' },
+  dataQuality: { type: String, enum: ['good', 'low_confidence'] },
     imageUrls: [{ type: String }],
   },
   { timestamps: true }

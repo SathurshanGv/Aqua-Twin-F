@@ -15,7 +15,8 @@
     "migrate:readings": "ts-node scripts/migratePondReadings.ts",
     "migrate:thresholds": "ts-node scripts/migrateThresholds.ts",
     "migrate:scenarios": "ts-node scripts/migrateScenarios.ts",
-    "migrate:all": "ts-node scripts/migrateAll.ts"
+    "migrate:all": "ts-node scripts/migrateAll.ts",
+    "backfill:thingspeak": "ts-node scripts/backfillThingSpeak.ts"
   },
   "keywords": [
     "aquaculture",

@@ -14,10 +14,13 @@ export async function fetchAllPonds(farmId: string): Promise<PondState[]> {
 export async function fetchPondHistory(
   farmId: string,
   pondId: string,
-  limit = 100
+  limit = 100,
+  days?: number
 ): Promise<PondHistoryPoint[]> {
+  const params: Record<string, number> = { limit };
+  if (days !== undefined) params.days = days;
   const { data } = await api.get(`/farms/${farmId}/ponds/${pondId}/history/public`, {
-    params: { limit },
+    params,
   });
   return data.data ?? [];
 }

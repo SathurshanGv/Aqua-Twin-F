@@ -1,21 +1,48 @@
 import React, { useState } from 'react';
-import { TouchableOpacity, Image, ActivityIndicator, Alert, Text } from 'react-native';
+import { TouchableOpacity, Image, ActivityIndicator, Platform, Text, StyleSheet } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { requestPresignedUrl, uploadToS3 } from '../../services/storageService';
+import { showAlert } from '../../utils/alert';
+import { Colors, BorderRadius } from '../../constants/theme';
 
 interface Props {
   onUploaded: (publicUrl: string) => void;
   type: 'profile' | 'pond' | 'document';
   placeholder?: string;
   size?: number;
-  className?: string;
+  style?: object;
 }
 
-export function ImageUploader({ onUploaded, type, placeholder, size = 120, className }: Props) {
+const styles = StyleSheet.create({
+  button: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.gray100,
+    borderRadius: BorderRadius.full,
+    borderWidth: 3,
+    borderColor: Colors.primary,
+  },
+  preview: {
+    width: '100%',
+    height: '100%',
+    borderRadius: BorderRadius.full,
+  },
+  placeholder: {
+    fontSize: 24,
+    opacity: 0.4,
+  },
+});
+
+export function ImageUploader({ onUploaded, type, placeholder, size = 120, style }: Props) {
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
 
   const pickAndUpload = async () => {
+    if (Platform.OS === 'web') {
+      showAlert('Not supported', 'Image upload is not available in the web build.');
+      return;
+    }
+
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
@@ -37,7 +64,7 @@ export function ImageUploader({ onUploaded, type, placeholder, size = 120, class
       await uploadToS3(uploadUrl, asset.uri, contentType);
       onUploaded(publicUrl);
     } catch (err) {
-      Alert.alert('Upload failed', 'Could not upload image. Please try again.');
+      showAlert('Upload failed', 'Could not upload image. Please try again.');
       setPreview(null);
     } finally {
       setUploading(false);
@@ -48,15 +75,14 @@ export function ImageUploader({ onUploaded, type, placeholder, size = 120, class
     <TouchableOpacity
       onPress={pickAndUpload}
       disabled={uploading}
-      className={`items-center justify-center bg-gray-100 rounded-full ${className}`}
-      style={{ width: size, height: size }}
+      style={[styles.button, { width: size, height: size }, style]}
     >
       {uploading ? (
-        <ActivityIndicator color="#0EA5E9" />
+        <ActivityIndicator color={Colors.primary} />
       ) : preview ? (
-        <Image source={{ uri: preview }} className="w-full h-full rounded-full" />
+        <Image source={{ uri: preview }} style={styles.preview} />
       ) : (
-        <Text className="text-2xl opacity-40">📷</Text>
+        <Text style={styles.placeholder}>{placeholder ?? '📷'}</Text>
       )}
     </TouchableOpacity>
   );

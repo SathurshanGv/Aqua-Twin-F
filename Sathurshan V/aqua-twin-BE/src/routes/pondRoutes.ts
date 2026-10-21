@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { getPond, getAllPonds, updatePond, getPondHistoryCtrl } from '../controllers/pondController';
+import { getPond, getAllPonds, updatePond, getPondHistoryCtrl, getSensorHealthCtrl } from '../controllers/pondController';
+import { getPondProfile, upsertPondProfile } from '../controllers/pondProfileController';
 import { authMiddleware } from '../middleware/authMiddleware';
 
 const router = Router();
@@ -9,6 +10,11 @@ const router = Router();
 router.get('/farms/:farmId/ponds/public', getAllPonds);
 router.get('/farms/:farmId/ponds/:pondId/public', getPond);
 router.get('/farms/:farmId/ponds/:pondId/history/public', getPondHistoryCtrl);
+router.get('/farms/:farmId/ponds/:pondId/sensor-health/public', getSensorHealthCtrl);
+
+// Per-pond profile (thresholds now, speciesKey later) — dev-public like the rest.
+router.get('/farms/:farmId/ponds/:pondId/profile/public', getPondProfile);
+router.put('/farms/:farmId/ponds/:pondId/profile/public', upsertPondProfile);
 
 router.get('/farms/:farmId/ponds', authMiddleware, getAllPonds);
 router.get('/farms/:farmId/ponds/:pondId', authMiddleware, getPond);

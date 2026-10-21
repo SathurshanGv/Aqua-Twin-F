@@ -72,15 +72,20 @@ export async function getReadinessHistory(farmId: string, limit = 30): Promise<F
 }
 
 function aggregatePondMetrics(ponds: PondState[]): PondState {
-  const avg = (arr: number[]) => arr.reduce((a, b) => a + b, 0) / arr.length;
+  // Average over the ponds that actually report a param — missing sensors
+  // produce undefined, not a fake 0 dragged into the mean.
+  const avg = (arr: (number | undefined)[]) => {
+    const vals = arr.filter((v): v is number => v !== undefined);
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : undefined;
+  };
 
   return {
     pondId: 'aggregated',
     farmId: ponds[0].farmId,
     timestamp: new Date(),
-    ph: avg(ponds.map((p) => p.ph)),
-    temperature: avg(ponds.map((p) => p.temperature)),
-    dissolvedOxygen: avg(ponds.map((p) => p.dissolvedOxygen)),
+    ph: avg(ponds.map((p) => p.ph)) as number,
+    temperature: avg(ponds.map((p) => p.temperature)) as number,
+    dissolvedOxygen: avg(ponds.map((p) => p.dissolvedOxygen)) as number,
     ammonia: avg(ponds.map((p) => p.ammonia)),
     nitrite: avg(ponds.map((p) => p.nitrite)),
     turbidity: avg(ponds.map((p) => p.turbidity)),
@@ -91,11 +96,13 @@ function buildTrendData(history: PondState[]): TrendData {
   const sorted = [...history].sort(
     (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
   );
+  const defined = (arr: (number | undefined)[]) =>
+    arr.filter((v): v is number => v !== undefined);
   return {
     ph: sorted.map((p) => p.ph),
     dissolvedOxygen: sorted.map((p) => p.dissolvedOxygen),
-    ammonia: sorted.map((p) => p.ammonia),
+    ammonia: defined(sorted.map((p) => p.ammonia)),
     temperature: sorted.map((p) => p.temperature),
-    turbidity: sorted.map((p) => p.turbidity),
+    turbidity: defined(sorted.map((p) => p.turbidity)),
   };
 }

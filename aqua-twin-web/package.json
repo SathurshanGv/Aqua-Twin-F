@@ -1,0 +1,10 @@
+{
+  "name": "aqua-twin-web",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "http-proxy": "^1.18.1",
+    "serve-handler": "^6.1.6"
+  }
+}

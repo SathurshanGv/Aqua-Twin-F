@@ -7,7 +7,6 @@ import {
   Switch,
   ScrollView,
   ActivityIndicator,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,6 +16,7 @@ import { disconnectSocket } from '../services/websocketService';
 import { ImageUploader } from '../components/common/ImageUploader';
 import { updateProfile } from '../services/authService';
 import { Colors, Spacing, Typography, BorderRadius, Shadow } from '../constants/theme';
+import { showAlert, confirmAlert } from '../utils/alert';
 
 const styles = StyleSheet.create({
   container: {
@@ -37,8 +37,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: Spacing.lg,
   },
+  profileName: {
+    fontSize: Typography.lg,
+    fontWeight: Typography.bold,
+    color: Colors.textPrimary,
+    marginTop: Spacing.sm,
+  },
+  profileEmail: {
+    fontSize: Typography.sm,
+    color: Colors.textSecondary,
+    marginTop: 2,
+  },
   formContainer: {
     marginBottom: Spacing.md,
+    backgroundColor: Colors.surface,
+    borderRadius: BorderRadius.xl,
+    padding: Spacing.md,
+    ...Shadow.sm,
   },
   fieldContainer: {
     marginBottom: Spacing.md,
@@ -124,7 +139,7 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.xl,
     paddingVertical: Spacing.sm + 2,
     alignItems: 'center',
-    marginTop: Spacing.lg,
+    marginTop: Spacing.xl,
     borderWidth: 1,
     borderColor: Colors.error,
     backgroundColor: Colors.errorLight,
@@ -163,7 +178,7 @@ export const ProfileScreen: React.FC = () => {
       setUser({ ...user, ...updated });
       setEditing(false);
     } catch (err) {
-      Alert.alert('Failed to update', 'Please try again.');
+      showAlert('Failed to update', 'Please try again.');
     } finally {
       setLoading(false);
     }
@@ -181,6 +196,8 @@ export const ProfileScreen: React.FC = () => {
             onUploaded={(url) => setForm((f) => ({ ...f, profileImageUrl: url }))}
             size={100}
           />
+          <Text style={styles.profileName}>{user?.displayName ?? 'Farmer'}</Text>
+          <Text style={styles.profileEmail}>{user?.email ?? ''}</Text>
         </View>
 
         {/* Fields */}
@@ -221,6 +238,8 @@ export const ProfileScreen: React.FC = () => {
                 <Switch
                   value={prefs.sms}
                   onValueChange={(v) => setPrefs((p) => ({ ...p, sms: v }))}
+                  trackColor={{ false: Colors.gray300, true: Colors.primary + '80' }}
+                  thumbColor={prefs.sms ? Colors.primary : Colors.gray400}
                 />
               </View>
               <View style={styles.notificationItem}>
@@ -228,6 +247,8 @@ export const ProfileScreen: React.FC = () => {
                 <Switch
                   value={prefs.email}
                   onValueChange={(v) => setPrefs((p) => ({ ...p, email: v }))}
+                  trackColor={{ false: Colors.gray300, true: Colors.primary + '80' }}
+                  thumbColor={prefs.email ? Colors.primary : Colors.gray400}
                 />
               </View>
             </View>
@@ -271,21 +292,15 @@ export const ProfileScreen: React.FC = () => {
           {/* Logout */}
           <TouchableOpacity
             onPress={() => {
-              Alert.alert(
+              confirmAlert(
                 'Logout',
                 'Are you sure you want to log out?',
-                [
-                  { text: 'Cancel', style: 'cancel' },
-                  {
-                    text: 'Logout',
-                    style: 'destructive',
-                    onPress: () => {
-                      setAuthToken(null);
-                      disconnectSocket();
-                      logout();
-                    },
-                  },
-                ]
+                () => {
+                  setAuthToken(null);
+                  disconnectSocket();
+                  logout();
+                },
+                'Logout'
               );
             }}
             style={styles.logoutButton}

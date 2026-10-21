@@ -40,6 +40,14 @@ export function leavePondRoom(farmId: string, pondId: string): void {
   getSocket().emit('leave:pond', { farmId, pondId });
 }
 
+export function joinFarmRoom(farmId: string): void {
+  getSocket().emit('join:farm', { farmId });
+}
+
+export function leaveFarmRoom(farmId: string): void {
+  getSocket().emit('leave:farm', { farmId });
+}
+
 export function disconnectSocket(): void {
   if (socket) {
     socket.disconnect();

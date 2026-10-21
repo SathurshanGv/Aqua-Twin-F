@@ -6,6 +6,8 @@ import { asyncHandler } from '../utils/helpers';
 import { isMockMode, mockPondState } from '../utils/mockMode';
 import { env } from '../config/env';
 import { logger } from '../utils/logger';
+import { ingestReadingSchema, sensorHealthSchema } from '../utils/validation';
+import { setSensorHealth } from '../services/sensorHealthService';
 import { PondState } from '../types';
 
 const router = Router();
@@ -15,9 +17,11 @@ const router = Router();
  * (already converted from DO % to mg/L) into the AquaTwin persistence + alerting pipeline.
  *
  * Gated by AQUAVOLT_INGEST_PUBLIC (default true in dev). Disable in production.
+ * If AQUAVOLT_INGEST_KEY is set, callers must send it as the x-ingest-key header.
  *
  * Body:
- *   { farmId, pondId, temperature, ph, dissolvedOxygen, ammonia?, turbidity?, nitrite?, salinity?, timestamp? }
+ *   { farmId, pondId, temperature, ph, dissolvedOxygen,
+ *     ammonia?, turbidity?, nitrite?, salinity?, timestamp?, source? }
  */
 router.post(
   '/ingest',
@@ -27,35 +31,50 @@ router.post(
       return;
     }
 
+    // When a shared key is configured, callers must present it. Unset = open
+    // dev behavior (Aquavolt backend sends the header only when configured).
+    if (env.AQUAVOLT_INGEST_KEY && req.headers['x-ingest-key'] !== env.AQUAVOLT_INGEST_KEY) {
+      error(res, 'Invalid or missing ingest key', 401);
+      return;
+    }
+
+    const parsed = ingestReadingSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const msg = issue ? `${issue.path.join('.')}: ${issue.message}` : 'Invalid payload';
+      logger.warn(`Rejected ingest payload: ${msg}`);
+      error(res, `Invalid reading — ${msg}`, 400);
+      return;
+    }
+
     const {
       farmId,
       pondId,
       temperature,
       ph,
       dissolvedOxygen,
-      ammonia = 0.1,
-      turbidity = 20,
-      nitrite = 0,
+      ammonia,
+      turbidity,
+      nitrite,
       salinity,
       timestamp,
-    } = req.body ?? {};
-
-    if (!farmId || !pondId || temperature === undefined || ph === undefined || dissolvedOxygen === undefined) {
-      error(res, 'farmId, pondId, temperature, ph, and dissolvedOxygen are required', 400);
-      return;
-    }
+      source,
+      dataQuality,
+    } = parsed.data;
 
     const state: PondState = {
-      pondId: String(pondId),
-      farmId: String(farmId),
+      pondId,
+      farmId,
       timestamp: timestamp ? new Date(timestamp) : new Date(),
-      ph: Number(ph),
-      temperature: Number(temperature),
-      dissolvedOxygen: Number(dissolvedOxygen),
-      ammonia: Number(ammonia),
-      nitrite: Number(nitrite),
-      turbidity: Number(turbidity),
-      salinity: salinity !== undefined ? Number(salinity) : undefined,
+      ph,
+      temperature,
+      dissolvedOxygen,
+      ammonia,
+      nitrite,
+      turbidity,
+      salinity,
+      source,
+      dataQuality,
     };
 
     if (isMockMode()) {
@@ -68,8 +87,44 @@ router.post(
     }
 
     await updatePondState(state);
-    logger.info(`Ingested reading for ${state.pondId} (farm ${state.farmId})`);
+    logger.info(
+      `[ingest] ${state.pondId} ← { ph:${ph} temp:${temperature}°C DO:${dissolvedOxygen}mg/L ` +
+      `src:${source ?? 'n/a'}${dataQuality ? ` q:${dataQuality}` : ''} } → MongoDB + socket emit`
+    );
     success(res, { persisted: true }, 'Ingested');
+  })
+);
+
+/**
+ * Sensor-health reports from the Aquavolt backend's validator.
+ * Stored in memory + re-emitted as 'sensor:health' on the farm room —
+ * the mobile Dashboard badge reads this.
+ */
+router.post(
+  '/ingest/health',
+  asyncHandler(async (req: Request, res: Response) => {
+    if (!env.AQUAVOLT_INGEST_PUBLIC) {
+      error(res, 'Public ingest disabled', 403);
+      return;
+    }
+    if (env.AQUAVOLT_INGEST_KEY && req.headers['x-ingest-key'] !== env.AQUAVOLT_INGEST_KEY) {
+      error(res, 'Invalid or missing ingest key', 401);
+      return;
+    }
+
+    const parsed = sensorHealthSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const msg = issue ? `${issue.path.join('.')}: ${issue.message}` : 'Invalid payload';
+      error(res, `Invalid health report — ${msg}`, 400);
+      return;
+    }
+
+    const record = setSensorHealth(parsed.data);
+    logger.info(
+      `[ingest/health] ${parsed.data.pondId} ← { status:${record.status} } → sensor:health emit`
+    );
+    success(res, { status: record.status }, 'Health updated');
   })
 );
 

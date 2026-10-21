@@ -55,6 +55,18 @@ export function initWebSocket(httpServer: HttpServer): SocketIOServer {
       logger.debug(`Client ${socket.id} left room: ${room}`);
     });
 
+    socket.on('join:farm', ({ farmId }: { farmId: string }) => {
+      const room = `farm:${farmId}`;
+      socket.join(room);
+      logger.debug(`Client ${socket.id} joined room: ${room}`);
+    });
+
+    socket.on('leave:farm', ({ farmId }: { farmId: string }) => {
+      const room = `farm:${farmId}`;
+      socket.leave(room);
+      logger.debug(`Client ${socket.id} left room: ${room}`);
+    });
+
     socket.on('disconnect', () => {
       logger.info(`WebSocket client disconnected: ${socket.id}`);
     });
@@ -69,6 +81,12 @@ export function emitPondUpdate(farmId: string, pondId: string, state: PondState)
   const room = buildRoom(farmId, pondId);
   io.to(room).emit('pond:update', state);
   logger.debug(`Emitted pond:update to room ${room}`);
+}
+
+export function emitSensorHealth(farmId: string, health: Record<string, unknown>): void {
+  if (!io) return;
+  io.to(`farm:${farmId}`).emit('sensor:health', health);
+  logger.debug(`Emitted sensor:health (${health.status}) to farm:${farmId}`);
 }
 
 export function emitFarmAlert(farmId: string, alert: { pondId: string; riskLevel: string; params: Record<string, number> }): void {

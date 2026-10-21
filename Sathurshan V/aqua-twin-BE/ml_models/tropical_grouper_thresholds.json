@@ -1,0 +1,23 @@
+{
+  "species": "grouper",
+  "optimalPh": {
+    "min": 7.5,
+    "max": 8.3
+  },
+  "optimalTemperature": {
+    "min": 27,
+    "max": 30
+  },
+  "optimalDissolvedOxygen": {
+    "min": 5.0,
+    "max": 9.0
+  },
+  "optimalAmmonia": {
+    "min": 0,
+    "max": 0.3
+  },
+  "optimalTurbidity": {
+    "min": 10,
+    "max": 50
+  }
+}

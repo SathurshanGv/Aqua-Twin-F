@@ -39,11 +39,13 @@ scaler = None
 try:
     import joblib
     import numpy as np
+    import warnings
+    warnings.filterwarnings('ignore')
     if os.path.exists(MODEL_PATH) and os.path.exists(SCALER_PATH):
         model = joblib.load(MODEL_PATH)
         scaler = joblib.load(SCALER_PATH)
         USE_ML_MODEL = True
-except ImportError:
+except Exception:
     pass
 
 
@@ -279,7 +281,7 @@ def predict_ml(state, feed_schedule):
     X = scaler.transform([features])
     y = model.predict(X)[0]
 
-    stress_index = float(y[0])
+    stress_index = float(y)
     feeding_response = feeding_response_from_stress(stress_index)
     fcr = estimate_fcr(stress_index, (feed_schedule or {}).get('feedType', 'pellet'))
     alerts = generate_behavior_alerts(state, stress_index)

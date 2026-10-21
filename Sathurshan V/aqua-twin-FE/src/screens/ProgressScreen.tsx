@@ -23,6 +23,7 @@ const styles = StyleSheet.create({
   },
   statsContainer: {
     flexDirection: 'row',
+    gap: 12,
     marginBottom: Spacing.md,
   },
   statsCard: {
@@ -32,12 +33,6 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.xl,
     backgroundColor: Colors.surface,
     ...Shadow.md,
-  },
-  statsCardLeft: {
-    marginRight: Spacing.sm,
-  },
-  statsCardMiddle: {
-    marginHorizontal: Spacing.xs,
   },
   statsNumber: {
     fontSize: Typography.xxxl,
@@ -89,6 +84,8 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.md,
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
+    minWidth: 44,
+    alignItems: 'center',
   },
   scoreBadgeGood: {
     backgroundColor: Colors.successLight,
@@ -184,11 +181,11 @@ export const ProgressScreen: React.FC = () => {
         <Text style={styles.title}>Training Progress</Text>
 
         <View style={styles.statsContainer}>
-          <View style={[styles.statsCard, styles.statsCardLeft]}>
+          <View style={styles.statsCard}>
             <Text style={styles.statsNumber}>{totalSessions}</Text>
             <Text style={styles.statsLabel}>Sessions</Text>
           </View>
-          <View style={[styles.statsCard, styles.statsCardMiddle]}>
+          <View style={styles.statsCard}>
             <Text style={[styles.statsNumber, { color: Colors.secondary }]}>{avgScore}%</Text>
             <Text style={styles.statsLabel}>Avg Score</Text>
           </View>
@@ -226,7 +223,7 @@ export const ProgressScreen: React.FC = () => {
               <View key={session.sessionId} style={styles.sessionCard}>
                 <View style={styles.sessionContent}>
                   <View style={styles.sessionInfo}>
-                    <Text style={styles.sessionTitle}>
+                    <Text style={styles.sessionTitle} numberOfLines={1}>
                       {session.title ?? 'Scenario Run'}
                     </Text>
                     <Text style={styles.sessionMeta}>

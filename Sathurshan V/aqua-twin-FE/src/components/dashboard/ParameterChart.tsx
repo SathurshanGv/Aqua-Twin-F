@@ -1,11 +1,11 @@
 import React from 'react';
-import { View, Text, Dimensions } from 'react-native';
+import { View, Text, useWindowDimensions } from 'react-native';
 import { LineChart } from 'react-native-chart-kit';
 import type { PondHistoryPoint } from '../../types';
 import { Colors } from '../../constants/colors';
 import { Card } from '../common/Card';
 
-const screenWidth = Dimensions.get('window').width;
+const FRAME_WIDTH = 420; // max app width — matches the centered web frame in App.tsx
 
 interface ParameterChartProps {
   title: string;
@@ -20,6 +20,8 @@ export const ParameterChart: React.FC<ParameterChartProps> = ({
   parameter,
   color = Colors.primary,
 }) => {
+  const { width } = useWindowDimensions();
+  const chartWidth = Math.min(width, FRAME_WIDTH) - 64;
   if (!data || data.length === 0) {
     return (
       <Card style={{ padding: 24, alignItems: 'center' }}>
@@ -32,10 +34,19 @@ export const ParameterChart: React.FC<ParameterChartProps> = ({
     .map((d) => (d as any)[parameter] as number)
     .filter((v) => typeof v === 'number');
 
+  // For ranges > 2 days, label with dates instead of times
+  const spanMs = data.length > 1
+    ? new Date(data[data.length - 1].timestamp).getTime() - new Date(data[0].timestamp).getTime()
+    : 0;
+  const useDate = spanMs > 2 * 24 * 60 * 60 * 1000;
+
   const labels = data
     .filter((_, i) => i % Math.ceil(data.length / 5) === 0)
     .map((d) => {
       const date = new Date(d.timestamp);
+      if (useDate) {
+        return `${date.getDate()}/${date.getMonth() + 1}`;
+      }
       return `${date.getHours()}:${date.getMinutes().toString().padStart(2, '0')}`;
     });
 
@@ -57,7 +68,7 @@ export const ParameterChart: React.FC<ParameterChartProps> = ({
       </Text>
       <LineChart
         data={chartData}
-        width={screenWidth - 64}
+        width={chartWidth}
         height={180}
         chartConfig={{
           backgroundColor: Colors.white,
@@ -67,7 +78,7 @@ export const ParameterChart: React.FC<ParameterChartProps> = ({
           color: () => color,
           labelColor: () => Colors.gray[500],
           propsForDots: {
-            r: '3',
+            r: data.length > 60 ? '0' : '3',
             strokeWidth: '2',
             stroke: color,
           },

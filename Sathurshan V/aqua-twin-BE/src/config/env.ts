@@ -23,6 +23,12 @@ const envSchema = z.object({
     .string()
     .default('true')
     .transform((v) => v === 'true'),
+  // Optional shared secret — when set, /api/v1/ingest requires it as
+  // the x-ingest-key header. Leave unset for open dev behavior.
+  AQUAVOLT_INGEST_KEY: z.string().optional(),
+  // ThingSpeak source for scripts/backfillThingSpeak.ts.
+  TS_CHANNEL_ID: z.string().optional(),
+  TS_READ_API_KEY: z.string().optional(),
 
   // AWS
   AWS_REGION: z.string().default('ap-south-1'),

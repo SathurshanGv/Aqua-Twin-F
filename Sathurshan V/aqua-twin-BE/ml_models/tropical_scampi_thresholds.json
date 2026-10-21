@@ -1,0 +1,23 @@
+{
+  "species": "scampi",
+  "optimalPh": {
+    "min": 7.0,
+    "max": 8.5
+  },
+  "optimalTemperature": {
+    "min": 28,
+    "max": 30
+  },
+  "optimalDissolvedOxygen": {
+    "min": 4.0,
+    "max": 8.0
+  },
+  "optimalAmmonia": {
+    "min": 0,
+    "max": 0.3
+  },
+  "optimalTurbidity": {
+    "min": 10,
+    "max": 60
+  }
+}

@@ -1,4 +1,15 @@
-export type DataSource = 'real_sensor' | 'simulated';
+export type DataSource = 'real_sensor' | 'virtual_sensor' | 'manual_test' | 'simulated' | 'upstash' | 'thingspeak';
+export type DataQuality = 'good' | 'low_confidence';
+
+export type SensorHealthStatus = 'ok' | 'degraded' | 'offline' | 'unknown';
+
+export interface SensorHealth {
+  status: SensorHealthStatus;
+  since?: string;
+  consecutiveRejects?: number;
+  lastReason?: string | null;
+  lastAcceptedAt?: string | null;
+}
 
 export interface PondState {
   pondId: string;
@@ -7,8 +18,9 @@ export interface PondState {
   temperature: number;
   ph: number;
   dissolvedOxygen: number;
-  ammonia: number;
-  turbidity: number;
+  ammonia?: number;
+  turbidity?: number;
+  nitrite?: number;
   nitrate?: number;
   salinity?: number;
   manganese?: number;
@@ -17,6 +29,7 @@ export interface PondState {
   fishWeight?: number;
   feedRate?: number;
   source: DataSource;
+  dataQuality?: DataQuality;
 }
 
 export interface PondHistoryPoint extends PondState {
@@ -36,6 +49,7 @@ export type ParameterKey =
   | 'temperature'
   | 'dissolvedOxygen'
   | 'ammonia'
+  | 'nitrite'
   | 'nitrate'
   | 'turbidity'
   | 'salinity'

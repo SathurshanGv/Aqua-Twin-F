@@ -68,8 +68,9 @@ export function runLocalScenario(
     temperature: baseState.temperature,
     ph: baseState.ph,
     dissolvedOxygen: baseState.dissolvedOxygen,
-    ammonia: baseState.ammonia,
-    turbidity: baseState.turbidity,
+    // Unmeasured params get documented simulation baselines.
+    ammonia: baseState.ammonia ?? 0.1,
+    turbidity: baseState.turbidity ?? 20,
     nitrate: baseState.nitrate,
   };
 

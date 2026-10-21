@@ -12,10 +12,12 @@ import authRoutes from './routes/authRoutes';
 import pondRoutes from './routes/pondRoutes';
 import scenarioRoutes from './routes/scenarioRoutes';
 import advisorRoutes from './routes/advisorRoutes';
+import chatSessionRoutes from './routes/chatSessionRoutes';
 import readinessRoutes from './routes/readinessRoutes';
 import storageRoutes from './routes/storageRoutes';
 import trainingRoutes from './routes/trainingRoutes';
 import ingestRoutes from './routes/ingestRoutes';
+import predictionRoutes from './routes/predictionRoutes';
 
 export const app: Application = express();
 
@@ -28,10 +30,12 @@ app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1', pondRoutes);
 app.use('/api/v1', scenarioRoutes);
 app.use('/api/v1', advisorRoutes);
+app.use('/api/v1', chatSessionRoutes);
 app.use('/api/v1', readinessRoutes);
 app.use('/api/v1', storageRoutes);
 app.use('/api/v1', trainingRoutes);
 app.use('/api/v1', ingestRoutes);
+app.use('/api/v1', predictionRoutes);
 
 app.get('/health', (_req: express.Request, res: express.Response) => {
   res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });

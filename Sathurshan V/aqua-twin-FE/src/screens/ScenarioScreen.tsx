@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Alert, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -15,6 +15,8 @@ import { runScenarioPrediction, checkBackendHealth } from '../services/api';
 import type { ScenarioAdjustment, ScenarioResult } from '../types';
 import { Colors, Spacing, Typography, BorderRadius, Shadow } from '../constants/theme';
 import { STATION_MAP } from '../constants/species';
+import { usePondsData, PONDS_DATA_STATIONS } from '../constants/scenarioConfig';
+import { showAlert } from '../utils/alert';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList, 'Main'>;
 
@@ -41,7 +43,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xs,
   },
   headerTitle: {
-    fontSize: Typography.xl,
+    fontSize: Typography.xxxl,
     fontWeight: Typography.extrabold,
     color: Colors.textPrimary,
   },
@@ -213,11 +215,15 @@ const styles = StyleSheet.create({
 
 export const ScenarioScreen: React.FC = () => {
   const navigation = useNavigation<NavProp>();
-  const { currentPond } = usePondStore();
+  const { currentPond, selectedSpeciesId } = usePondStore();
   const { scenarios, loading, setLoading, setScenarios, addScenario } =
     useScenarioStore();
 
-  const [selectedStation, setSelectedStation] = useState(STATION_MAP[0]);
+  // Default the station to the species picked on the Dashboard —
+  // the user can still override it via the station chips below.
+  const [selectedStation, setSelectedStation] = useState(
+    () => STATION_MAP.find((s) => s.speciesKey === selectedSpeciesId) ?? STATION_MAP[0]
+  );
   const [backendConnected, setBackendConnected] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -241,19 +247,18 @@ export const ScenarioScreen: React.FC = () => {
     }
   };
 
-  const handleRun = async (adjustments: ScenarioAdjustment, durationHours: number) => {
+  const handleRun = async (adjustments: ScenarioAdjustment, durationHours: number, pondsMode?: boolean) => {
     if (!currentPond) {
-      Alert.alert('No Data', 'Please wait for pond data to load before running scenarios.');
+      showAlert('No Data', 'Please wait for pond data to load before running scenarios.');
       return;
     }
 
     setLoading(true);
 
-    const adjustmentsWithStation: ScenarioAdjustment = {
-      ...adjustments,
-      stationId: selectedStation.stationId,
-      speciesKey: selectedStation.speciesKey,
-    };
+    const mode = pondsMode ?? usePondsData;
+    const adjustmentsWithStation: ScenarioAdjustment = mode
+      ? { ...adjustments, stationId: selectedStation.stationId, speciesKey: selectedStation.speciesKey }
+      : { ...adjustments };  // No station/species in pH-only mode
 
     try {
       let result: ScenarioResult | null = await runScenarioPrediction(
@@ -278,12 +283,24 @@ export const ScenarioScreen: React.FC = () => {
         createdAt: result.createdAt,
       });
 
+      // Save scenario context for the advisor to reference
+      const adjParts: string[] = [];
+      if (adjustments.feedingRatePercentChange) adjParts.push(`Feeding ${adjustments.feedingRatePercentChange > 0 ? '+' : ''}${adjustments.feedingRatePercentChange}%`);
+      if (adjustments.aerationHoursChange) adjParts.push(`Aeration ${adjustments.aerationHoursChange > 0 ? '+' : ''}${adjustments.aerationHoursChange}h`);
+      if (adjustments.stockDensityPercentChange) adjParts.push(`Density ${adjustments.stockDensityPercentChange > 0 ? '+' : ''}${adjustments.stockDensityPercentChange}%`);
+      if (adjustments.temperatureOffsetCelsius) adjParts.push(`Temp ${adjustments.temperatureOffsetCelsius > 0 ? '+' : ''}${adjustments.temperatureOffsetCelsius}°C`);
+      if (adjustments.turbidityOffsetNTU) adjParts.push(`Turbidity ${adjustments.turbidityOffsetNTU > 0 ? '+' : ''}${adjustments.turbidityOffsetNTU} NTU`);
+      useScenarioStore.getState().setLastScenario(
+        adjParts.length > 0 ? adjParts.join(' / ') : 'No adjustments',
+        durationHours,
+      );
+
       navigation.navigate('PredictionResult', {
         result,
         stationLabel: `${selectedStation.icon} ${selectedStation.displayName}`,
       });
     } catch (err) {
-      Alert.alert('Prediction Failed', (err as Error).message ?? 'Unknown error');
+      showAlert('Prediction Failed', (err as Error).message ?? 'Unknown error');
     } finally {
       setLoading(false);
     }
@@ -308,35 +325,37 @@ export const ScenarioScreen: React.FC = () => {
           Simulate environmental changes and forecast pond outcomes
         </Text>
 
-        {/* Station / Species Selector */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.stationRow}
-          contentContainerStyle={styles.stationScroll}
-        >
-          {STATION_MAP.map((station) => {
-            const isActive = selectedStation.stationId === station.stationId;
-            return (
-              <TouchableOpacity
-                key={station.stationId}
-                onPress={() => setSelectedStation(station)}
-                activeOpacity={0.75}
-                style={[styles.stationChip, isActive ? styles.stationChipActive : styles.stationChipInactive]}
-              >
-                <Text style={styles.stationChipIcon}>{station.icon}</Text>
-                <View>
-                  <Text style={[styles.stationChipText, isActive ? styles.stationChipTextActive : styles.stationChipTextInactive]}>
-                    {station.speciesKey.charAt(0).toUpperCase() + station.speciesKey.slice(1)}
-                  </Text>
-                  <Text style={[styles.stationChipSub, isActive ? styles.stationChipSubActive : styles.stationChipSubInactive]}>
-                    {station.stationId}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
+        {/* Station / Species Selector — only in Pondsdata mode (trained models) */}
+        {usePondsData && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.stationRow}
+            contentContainerStyle={styles.stationScroll}
+          >
+            {STATION_MAP.filter((s) => PONDS_DATA_STATIONS.includes(s.stationId)).map((station) => {
+              const isActive = selectedStation.stationId === station.stationId;
+              return (
+                <TouchableOpacity
+                  key={station.stationId}
+                  onPress={() => setSelectedStation(station)}
+                  activeOpacity={0.75}
+                  style={[styles.stationChip, isActive ? styles.stationChipActive : styles.stationChipInactive]}
+                >
+                  <Text style={styles.stationChipIcon}>{station.icon}</Text>
+                  <View>
+                    <Text style={[styles.stationChipText, isActive ? styles.stationChipTextActive : styles.stationChipTextInactive]}>
+                      {station.speciesKey.charAt(0).toUpperCase() + station.speciesKey.slice(1)}
+                    </Text>
+                    <Text style={[styles.stationChipSub, isActive ? styles.stationChipSubActive : styles.stationChipSubInactive]}>
+                      {station.stationId}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        )}
       </View>
 
       <ScrollView

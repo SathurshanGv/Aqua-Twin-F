@@ -5,11 +5,18 @@ export type RiskLevel = 'low' | 'medium' | 'high' | 'critical';
 export interface ScenarioAdjustment {
   stationId?: string;
   speciesKey?: string;
+  // Non-Pondsdata adjustments (removed from UI but kept for backward compat)
   feedingRatePercentChange?: number;
   aerationHoursChange?: number;
   stockDensityPercentChange?: number;
+  // Pondsdata property offsets
+  phOffset?: number;
   temperatureOffsetCelsius?: number;
+  dissolvedOxygenOffset?: number;
+  ammoniaOffset?: number;
   turbidityOffsetNTU?: number;
+  nitrateOffset?: number;
+  manganeseOffset?: number;
 }
 
 export interface ProjectedEffect {

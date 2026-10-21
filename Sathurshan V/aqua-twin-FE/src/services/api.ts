@@ -5,8 +5,9 @@
 
 import { API_BASE_URL } from '@env';
 import type { PondState, ScenarioAdjustment, ScenarioResult } from '../types';
+import { usePondsData } from '../constants/scenarioConfig';
 
-const BASE_URL = API_BASE_URL ?? 'http://localhost:3000/api/v1';
+const BASE_URL = API_BASE_URL ?? 'https://aqua-twin-be-production.up.railway.app/api/v1';
 
 // Health endpoint is one level up from /api/v1
 const HEALTH_URL = BASE_URL.replace('/api/v1', '/health');
@@ -38,6 +39,7 @@ export async function runScenarioPrediction(
         current: currentState,
         adjustments,
         durationHours,
+        usePondsData,
       }),
     });
 

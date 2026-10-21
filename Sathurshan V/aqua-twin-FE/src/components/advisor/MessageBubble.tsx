@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import type { Message } from '../../types';
 import { Colors } from '../../constants/colors';
+import { renderMarkdown } from '../../utils/markdownParser';
 
 interface MessageBubbleProps {
   message: Message;
@@ -14,7 +15,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
     <View
       style={{
         alignSelf: isUser ? 'flex-end' : 'flex-start',
-        maxWidth: '80%',
+        maxWidth: '78%',
         marginBottom: 12,
       }}
     >
@@ -24,18 +25,22 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
           borderRadius: 16,
           borderBottomRightRadius: isUser ? 4 : 16,
           borderBottomLeftRadius: isUser ? 16 : 4,
-          padding: 12,
+          padding: 14,
         }}
       >
-        <Text
-          style={{
-            color: isUser ? Colors.white : Colors.gray[800],
-            fontSize: 14,
-            lineHeight: 20,
-          }}
-        >
-          {message.content}
-        </Text>
+        {isUser ? (
+          <Text
+            style={{
+              color: Colors.white,
+              fontSize: 14,
+              lineHeight: 20,
+            }}
+          >
+            {message.content}
+          </Text>
+        ) : (
+          <View>{renderMarkdown(message.content)}</View>
+        )}
       </View>
       <Text
         style={{

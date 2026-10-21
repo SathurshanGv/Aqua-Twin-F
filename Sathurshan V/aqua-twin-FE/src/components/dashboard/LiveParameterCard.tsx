@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Card } from '../common/Card';
 import { getRiskLevel } from '../../constants/thresholds';
 import { formatValue } from '../../utils/formatters';
+import { Colors, Typography, BorderRadius, Spacing } from '../../constants/theme';
 
 interface LiveParameterCardProps {
   label: string;
@@ -10,31 +11,145 @@ interface LiveParameterCardProps {
   value: number | undefined;
   unit: string;
   isSimulated?: boolean;
+  lowConfidence?: boolean;
+  subLabel?: string;
 }
 
-const RiskBadge = ({ level }: { level: 'low' | 'medium' | 'high' | 'critical' }) => {
-  const styles = {
-    low: 'bg-emerald-100 text-emerald-800',
-    medium: 'bg-amber-100 text-amber-800',
-    high: 'bg-orange-100 text-orange-800',
-    critical: 'bg-red-100 text-red-800',
-  };
+type Level = 'low' | 'medium' | 'high' | 'critical';
 
-  const labels = {
-    low: 'Good',
-    medium: 'Warning',
-    high: 'Risk',
-    critical: 'Critical',
-  };
+const styles = StyleSheet.create({
+  card: {
+    width: '48%',
+    marginBottom: 12,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  label: {
+    fontSize: Typography.xs,
+    fontWeight: Typography.medium,
+    color: Colors.textTertiary,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  simBadge: {
+    backgroundColor: Colors.infoLight,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: BorderRadius.sm,
+  },
+  simBadgeText: {
+    fontSize: 10,
+    fontWeight: Typography.bold,
+    color: Colors.infoDark,
+  },
+  estBadge: {
+    backgroundColor: Colors.warningLight,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: BorderRadius.sm,
+  },
+  estBadgeText: {
+    fontSize: 10,
+    fontWeight: Typography.bold,
+    color: Colors.warningDark,
+  },
+  valueRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    marginTop: Spacing.sm,
+  },
+  value: {
+    fontSize: Typography.xxxl,
+    fontWeight: Typography.extrabold,
+    color: Colors.textPrimary,
+  },
+  unit: {
+    fontSize: Typography.sm,
+    color: Colors.textTertiary,
+    marginLeft: 4,
+  },
+  subLabel: {
+    fontSize: Typography.xs,
+    color: Colors.textTertiary,
+    marginTop: 2,
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  riskBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: BorderRadius.full,
+  },
+  riskBadgeLow: { backgroundColor: Colors.successLight },
+  riskBadgeMedium: { backgroundColor: Colors.warningLight },
+  riskBadgeHigh: { backgroundColor: '#FFEDD5' },
+  riskBadgeCritical: { backgroundColor: Colors.errorLight },
+  riskBadgeText: {
+    fontSize: Typography.xs,
+    fontWeight: Typography.semibold,
+  },
+  riskTextLow: { color: Colors.successDark },
+  riskTextMedium: { color: Colors.warningDark },
+  riskTextHigh: { color: '#C2410C' },
+  riskTextCritical: { color: Colors.errorDark },
+  bar: {
+    marginTop: 12,
+    height: 4,
+    borderRadius: BorderRadius.full,
+    overflow: 'hidden',
+    backgroundColor: Colors.gray100,
+  },
+  barFill: {
+    height: '100%',
+    borderRadius: BorderRadius.full,
+  },
+  barLow: { backgroundColor: Colors.success, width: '75%' },
+  barMedium: { backgroundColor: Colors.warning, width: '50%' },
+  barHigh: { backgroundColor: '#F97316', width: '33%' },
+  barCritical: { backgroundColor: Colors.error, width: '100%' },
+});
 
-  return (
-    <View className={`px-2 py-0.5 rounded-full ${styles[level]}`}>
-      <Text className={`text-xs font-semibold ${styles[level]}`}>
-        {labels[level]}
-      </Text>
-    </View>
-  );
+const RISK_BADGE_STYLE: Record<Level, object> = {
+  low: styles.riskBadgeLow,
+  medium: styles.riskBadgeMedium,
+  high: styles.riskBadgeHigh,
+  critical: styles.riskBadgeCritical,
 };
+
+const RISK_TEXT_STYLE: Record<Level, object> = {
+  low: styles.riskTextLow,
+  medium: styles.riskTextMedium,
+  high: styles.riskTextHigh,
+  critical: styles.riskTextCritical,
+};
+
+const BAR_STYLE: Record<Level, object> = {
+  low: styles.barLow,
+  medium: styles.barMedium,
+  high: styles.barHigh,
+  critical: styles.barCritical,
+};
+
+const RISK_LABEL: Record<Level, string> = {
+  low: 'Good',
+  medium: 'Warning',
+  high: 'Risk',
+  critical: 'Critical',
+};
+
+const RiskBadge = ({ level }: { level: Level }) => (
+  <View style={[styles.riskBadge, RISK_BADGE_STYLE[level]]}>
+    <Text style={[styles.riskBadgeText, RISK_TEXT_STYLE[level]]}>
+      {RISK_LABEL[level]}
+    </Text>
+  </View>
+);
 
 export const LiveParameterCard: React.FC<LiveParameterCardProps> = ({
   label,
@@ -42,48 +157,51 @@ export const LiveParameterCard: React.FC<LiveParameterCardProps> = ({
   value,
   unit,
   isSimulated = false,
+  lowConfidence = false,
+  subLabel,
 }) => {
-  const risk = getRiskLevel(parameter, value ?? 0);
+  // Missing params render '--' with no risk badge — a fabricated 0 would
+  // silently score as 'Good'.
+  const hasValue = value !== undefined && value !== null;
+  const risk = hasValue ? (getRiskLevel(parameter, value) as Level) : undefined;
   const formatted = formatValue(value);
 
   return (
-    <Card style={{ flex: 1, minWidth: '45%', marginBottom: 12 }}>
-      <View className="flex-row justify-between items-center">
-        <Text className="text-xs font-medium text-gray-500 uppercase tracking-wider">
-          {label}
-        </Text>
+    <Card style={styles.card}>
+      <View style={styles.headerRow}>
+        <Text style={styles.label}>{label}</Text>
+        {lowConfidence && (
+          <View style={styles.estBadge}>
+            <Text style={styles.estBadgeText}>EST</Text>
+          </View>
+        )}
         {isSimulated && (
-          <View className="bg-blue-100 px-1.5 py-0.5 rounded">
-            <Text className="text-[10px] font-bold text-blue-600">SIM</Text>
+          <View style={styles.simBadge}>
+            <Text style={styles.simBadgeText}>SIM</Text>
           </View>
         )}
       </View>
 
-      <View className="flex-row items-baseline mt-2">
-        <Text className="text-3xl font-extrabold text-gray-900">
-          {formatted}
-        </Text>
-        <Text className="text-sm text-gray-400 ml-1">{unit}</Text>
+      <View style={styles.valueRow}>
+        <Text style={styles.value}>{formatted}</Text>
+        <Text style={styles.unit}>{unit}</Text>
       </View>
+      {subLabel ? <Text style={styles.subLabel}>{subLabel}</Text> : null}
 
-      <View className="flex-row items-center mt-3">
-        <RiskBadge level={risk} />
-      </View>
-
-      {/* Color-coded bottom bar */}
-      <View className="mt-3 h-1 rounded-full overflow-hidden bg-gray-100">
-        <View
-          className={`h-full rounded-full ${
-            risk === 'low'
-              ? 'bg-emerald-500 w-3/4'
-              : risk === 'medium'
-              ? 'bg-amber-500 w-1/2'
-              : risk === 'high'
-              ? 'bg-orange-500 w-1/3'
-              : 'bg-red-600 w-full'
-          }`}
-        />
-      </View>
+      {risk !== undefined ? (
+        <>
+          <View style={styles.badgeRow}>
+            <RiskBadge level={risk} />
+          </View>
+          <View style={styles.bar}>
+            <View style={[styles.barFill, BAR_STYLE[risk]]} />
+          </View>
+        </>
+      ) : (
+        <View style={styles.badgeRow}>
+          <Text style={styles.riskBadgeText}>no data</Text>
+        </View>
+      )}
     </Card>
   );
 };

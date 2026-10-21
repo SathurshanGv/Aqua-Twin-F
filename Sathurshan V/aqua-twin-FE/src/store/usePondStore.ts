@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { PondState, PondHistoryPoint, HealthClassification, ScenarioAdjustment, ScenarioResult } from '../types';
+import type { PondState, PondHistoryPoint, HealthClassification, ScenarioAdjustment, ScenarioResult, SensorHealth } from '../types';
 
 interface PondStore {
   currentPond: PondState | null;
@@ -11,6 +11,9 @@ interface PondStore {
   overallHealth: HealthClassification;
   scenarioInput: ScenarioAdjustment;
   scenarioResult: ScenarioResult | null;
+  sensorHealth: SensorHealth | null;
+  selectedSpeciesId: string;
+  speciesLoaded: boolean;
 
   setCurrentPond: (pond: PondState | null) => void;
   setPondHistory: (history: PondHistoryPoint[]) => void;
@@ -21,6 +24,9 @@ interface PondStore {
   setOverallHealth: (health: HealthClassification) => void;
   setScenarioInput: (input: ScenarioAdjustment) => void;
   setScenarioResult: (result: ScenarioResult | null) => void;
+  setSensorHealth: (health: SensorHealth | null) => void;
+  setSelectedSpecies: (speciesId: string) => void;
+  setSpeciesLoaded: (loaded: boolean) => void;
 }
 
 export const usePondStore = create<PondStore>((set) => ({
@@ -33,6 +39,9 @@ export const usePondStore = create<PondStore>((set) => ({
   overallHealth: 'good',
   scenarioInput: {},
   scenarioResult: null,
+  sensorHealth: null,
+  selectedSpeciesId: 'tilapia',
+  speciesLoaded: false,
 
   setCurrentPond: (pond) =>
     set({
@@ -58,4 +67,10 @@ export const usePondStore = create<PondStore>((set) => ({
   setScenarioInput: (scenarioInput) => set({ scenarioInput }),
 
   setScenarioResult: (scenarioResult) => set({ scenarioResult }),
+
+  setSensorHealth: (sensorHealth) => set({ sensorHealth }),
+
+  setSelectedSpecies: (selectedSpeciesId) => set({ selectedSpeciesId }),
+
+  setSpeciesLoaded: (speciesLoaded) => set({ speciesLoaded }),
 }));

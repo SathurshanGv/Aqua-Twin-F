@@ -29,6 +29,11 @@ export const ParameterThresholds: Record<string, Range> = {
     warning: [0, 0.5],
     high: [0, 2.0],
   },
+  nitrite: {
+    good: [0, 0.1],
+    warning: [0, 0.3],
+    high: [0, 0.5],
+  },
   nitrate: {
     good: [0, 10.0],
     warning: [0, 25.0],

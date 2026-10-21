@@ -98,6 +98,31 @@ except ImportError:
     def _load_station_models(station_id):
         return {}
 
+# ─────────────────────────────────────────────
+# Tropical species models (trained on synthetic rule-engine data)
+# ─────────────────────────────────────────────
+TROPICAL_SPECIES = [
+    'vannamei', 'monodon', 'tilapia', 'seabass', 'mudcrab',
+    'scampi', 'milkfish', 'grouper', 'snapper', 'pearlspot',
+]
+_tropical_model_cache = {}
+
+def _load_tropical_model(species_key):
+    """Load a tropical species RF model. Returns {} if not found."""
+    sid = species_key.lower().replace(' ', '')
+    if sid in _tropical_model_cache:
+        return _tropical_model_cache[sid]
+
+    model_path   = os.path.join(SCRIPT_DIR, f'tropical_{sid}_rf_model.joblib')
+    scaler_path  = os.path.join(SCRIPT_DIR, f'tropical_{sid}_rf_scaler.joblib')
+
+    entry = {}
+    if os.path.exists(model_path) and os.path.exists(scaler_path):
+        entry['rf']     = joblib.load(model_path)
+        entry['scaler'] = joblib.load(scaler_path)
+        _tropical_model_cache[sid] = entry
+    return entry
+
 
 # ─────────────────────────────────────────────
 # Risk assessment helpers
@@ -422,6 +447,56 @@ def predict_rules(current, adjustments, duration_hours):
             'rationale': 'Turbidity affects light penetration and photosynthesis.'
         }
 
+    # ── Pondsdata property offsets ──
+    # pH offset (direct adjustment)
+    ph_offset = adjustments.get('phOffset', 0)
+    if ph_offset != 0:
+        ph = clamp(ph + ph_offset, 4, 10)
+        effects['ph'] = {
+            'direction': 'increase' if ph_offset > 0 else 'decrease',
+            'magnitudePercent': round(abs(ph_offset / max(current.get('ph', 7.5), 0.001)) * 100),
+            'rationale': 'Direct pH adjustment (liming or acidification).'
+        }
+
+    # DO offset (direct adjustment)
+    do_offset = adjustments.get('dissolvedOxygenOffset', 0)
+    if do_offset != 0:
+        do_val = clamp(do_val + do_offset, 0, 20)
+        effects['dissolvedOxygen'] = {
+            'direction': 'increase' if do_offset > 0 else 'decrease',
+            'magnitudePercent': round(abs(do_offset / max(current.get('dissolvedOxygen', 7), 0.001)) * 100),
+            'rationale': 'Direct dissolved oxygen adjustment (aeration or oxygenation).'
+        }
+
+    # Ammonia offset (direct adjustment)
+    ammonia_offset = adjustments.get('ammoniaOffset', 0)
+    if ammonia_offset != 0:
+        ammonia = clamp(ammonia + ammonia_offset, 0, 5)
+        effects['ammonia'] = {
+            'direction': 'increase' if ammonia_offset > 0 else 'decrease',
+            'magnitudePercent': round(abs(ammonia_offset / max(current.get('ammonia', 0.1), 0.001)) * 100),
+            'rationale': 'Direct ammonia adjustment (water change or biofilter).'
+        }
+
+    # Nitrate offset
+    nitrate_offset = adjustments.get('nitrateOffset', 0)
+    if nitrate_offset != 0:
+        nitrite = clamp(nitrite + nitrate_offset * 0.1, 0, 10)
+        effects['nitrate'] = {
+            'direction': 'increase' if nitrate_offset > 0 else 'decrease',
+            'magnitudePercent': round(abs(nitrate_offset / max(current.get('nitrate', 10), 0.001)) * 100),
+            'rationale': 'Direct nitrate adjustment (fertilization or water change).'
+        }
+
+    # Manganese offset
+    manganese_offset = adjustments.get('manganeseOffset', 0)
+    if manganese_offset != 0:
+        effects['manganese'] = {
+            'direction': 'increase' if manganese_offset > 0 else 'decrease',
+            'magnitudePercent': round(abs(manganese_offset / max(current.get('manganese', 0.5), 0.001)) * 100),
+            'rationale': 'Direct manganese adjustment (sediment treatment or water change).'
+        }
+
     predicted = {
         'ph': round_to(ph, 2),
         'dissolvedOxygen': round_to(do_val, 2),
@@ -429,6 +504,8 @@ def predict_rules(current, adjustments, duration_hours):
         'temperature': round_to(temp, 1),
         'turbidity': round_to(turbidity, 1),
         'nitrite': round_to(nitrite, 3),
+        'nitrate': round_to(current.get('nitrate', 0) + adjustments.get('nitrateOffset', 0), 2),
+        'manganese': round_to(current.get('manganese', 0.5) + adjustments.get('manganeseOffset', 0), 3),
     }
 
     risk = overall_risk_species(ph, do_val, ammonia, temp, species_key)
@@ -572,11 +649,78 @@ def _build_lstm_sequence(current, lstm_scaler):
     return X_3d
 
 
+def predict_tropical(current, adjustments, duration_hours, species_key):
+    """Predict using a tropical species RF model. Returns None if model unavailable."""
+    models = _load_tropical_model(species_key)
+    if not models or 'rf' not in models or 'scaler' not in models:
+        return None
+
+    # Build simple feature vector: current state + adjustments + duration
+    do_val  = current.get('dissolvedOxygen', 7.0)
+    ammonia = current.get('ammonia', 0.1)
+    ph      = current.get('ph', 7.5)
+    temp    = current.get('temperature', 28.0)
+    turb    = current.get('turbidity', 20.0)
+
+    feature_vector = [
+        temp, ph, do_val, ammonia, turb,
+        adjustments.get('feedingRatePercentChange', 0),
+        adjustments.get('aerationHoursChange', 0),
+        adjustments.get('stockDensityPercentChange', 0),
+        adjustments.get('temperatureOffsetCelsius', 0),
+        adjustments.get('turbidityOffsetNTU', 0),
+        duration_hours,
+    ]
+
+    scaler = models['scaler']
+    rf_model = models['rf']
+
+    # Pad/trim to scaler's expected feature count
+    expected_n = scaler.n_features_in_
+    if len(feature_vector) < expected_n:
+        feature_vector += [0.0] * (expected_n - len(feature_vector))
+    elif len(feature_vector) > expected_n:
+        feature_vector = feature_vector[:expected_n]
+
+    X = scaler.transform([feature_vector])
+    y_pred = rf_model.predict(X)[0]
+
+    # Map output indices to parameter names
+    param_map = ['dissolvedOxygen', 'ammonia', 'ph', 'temperature', 'turbidity']
+    predicted = {}
+    for i, param in enumerate(param_map):
+        if i < len(y_pred):
+            predicted[param] = round_to(float(y_pred[i]), 3)
+
+    # Apply physics constraints
+    predicted['dissolvedOxygen'] = clamp(predicted.get('dissolvedOxygen', 7.0), 0, 20)
+    predicted['ammonia']         = clamp(predicted.get('ammonia', 0.1), 0, 5)
+    predicted['ph']              = clamp(predicted.get('ph', 7.5), 4, 10)
+    predicted['temperature']     = clamp(predicted.get('temperature', 28.0), 10, 45)
+    predicted['turbidity']       = clamp(predicted.get('turbidity', 20.0), 0, 300)
+
+    risk = overall_risk_species(predicted['ph'], predicted['dissolvedOxygen'],
+                                predicted['ammonia'], predicted['temperature'], species_key)
+    confidence = 0.85
+    recommendation = generate_recommendation_species(risk, predicted, adjustments, species_key)
+    recommendation = f'[{species_key} / tropical-model] ' + recommendation
+
+    return predicted, risk, confidence, recommendation, {'model_used': 'tropical-rf', 'species': species_key}
+
+
 def predict_ml(current, adjustments, duration_hours):
     """
     Station-aware ML prediction.
     Tries LSTM first (better at temporal patterns), falls back to RF, then rules.
+    Also checks for tropical species models (trained on synthetic rule-engine data).
     """
+    # Check for tropical species model first
+    species_key = adjustments.get('speciesKey', '')
+    if species_key and species_key.lower() in TROPICAL_SPECIES:
+        tropical_result = predict_tropical(current, adjustments, duration_hours, species_key)
+        if tropical_result is not None:
+            return tropical_result
+
     station_id = current.get('stationId', current.get('pondId', 'station1')).lower()
     # Normalise: map pondId to stationId if needed
     if station_id not in ('station1', 'station2', 'station3'):
@@ -725,8 +869,11 @@ def main():
         current = payload.get('current', {})
         adjustments = payload.get('adjustments', {})
         duration_hours = float(payload.get('durationHours', 6))
+        use_ponds_data = payload.get('usePondsData', True)
 
-        ml_result = predict_ml(current, adjustments, duration_hours) if USE_ML_MODEL else None
+        # Only use trained ML models when usePondsData is true (Pondsdata mode).
+        # When false (ThingSpeak pH-only), force the rule engine.
+        ml_result = predict_ml(current, adjustments, duration_hours) if (USE_ML_MODEL and use_ponds_data) else None
         if ml_result is not None:
             predicted, risk, confidence, recommendation, effects = ml_result
             source = 'ml-model'
