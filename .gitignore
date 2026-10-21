@@ -46,8 +46,11 @@ coverage/
 .git_bak/
 **/.git_bak/
 
-# Large model files (>100MB, exceed GitHub limit)
+# Large model files (>100MB uncompressed, exceed GitHub limit) —
+# ml_models/*.joblib are XZ-compressed (~23MB each) and committed so
+# Docker images carry the models on any platform.
 *.joblib
+!Sathurshan V/aqua-twin-BE/ml_models/*.joblib
 
 # Large datasets (>50MB)
 Sathurshan V/aqua-twin-BE/data/cleaned_unified_pond_data.csv
