@@ -5,10 +5,9 @@
 # Notes:
 #  - Render private networking: services reach each other at
 #    http://<service-name>:<PORT> inside the same region.
-#  - aqua-twin-be needs a persistent disk for ml_models — disks require
-#    a PAID plan (starter). On free, the service still runs on the models
-#    baked into the image (predictor scripts + scalers; large RF .joblib
-#    files must be uploaded via the Render shell after deploy).
+#  - ml_models/*.joblib are committed XZ-compressed (~135MB total) and
+#    baked into the image at /app/ml_models_baked; start.sh seeds
+#    /app/ml_models on boot — no external volume needed.
 #  - aqua-twin-web serves the Expo bundle baked under public/ — its
 #    API_BASE_URL was compiled for the Railway domain, so for a pure
 #    Render deployment re-export the FE with the Render URL first.
@@ -62,12 +61,8 @@ services:
     runtime: docker
     dockerfilePath: "Sathurshan V/aqua-twin-BE/Dockerfile"
     dockerContext: "Sathurshan V/aqua-twin-BE"
-    plan: starter                                # required for the models disk
+    plan: free                                 # models are baked into the image
     healthCheckPath: /health
-    disk:
-      name: ml-models
-      mountPath: /app/ml_models
-      sizeGB: 1
     envVars:
       - key: PORT
         value: "8080"
