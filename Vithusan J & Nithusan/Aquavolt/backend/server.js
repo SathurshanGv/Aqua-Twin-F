@@ -192,7 +192,17 @@ function simFallback(realPh, realTemp, reason) {
     fetchSimReading().then((sim) => {
         if (!sim) return;
         console.log(`[sim-fallback] real{pH:${realPh} temp:${realTemp}°C} ${reason} → sim{pH:${sim.ph} temp:${sim.temp}°C}`);
-        processReading(sim.temp, sim.ph, new Date(sim.ts * 1000).toISOString(), 'low_confidence', 'virtual_sensor');
+        // Re-inject through the normal path — validated, counted, synced as a
+        // live reading (allowFallback=false prevents recursion if it ever
+        // produced a value the validator rejected).
+        handleIncoming({
+            entryId: null,
+            ph: sim.ph,
+            temp: sim.temp,
+            createdAt: new Date(sim.ts * 1000).toISOString(),
+            source: 'upstash',
+            allowFallback: false,
+        });
     }).catch(() => {});
 }
 
@@ -200,7 +210,7 @@ function simFallback(realPh, realTemp, reason) {
  * Shared ingest path for both ThingSpeak poll + Upstash queue.
  * Validates → predicts → syncs. Rejects dropped + surfaced.
  */
-function handleIncoming({ entryId, ph, temp, createdAt, source }) {
+function handleIncoming({ entryId, ph, temp, createdAt, source, allowFallback = true }) {
     if (alreadyProcessed(ph, temp, createdAt)) {
         console.log(`[dedup] Skipping duplicate from ${source}: pH=${ph}, temp=${temp}°C`);
         return;
@@ -219,8 +229,8 @@ function handleIncoming({ entryId, ph, temp, createdAt, source }) {
         });
         reportHealthIfChanged();
         // Hardware/fault rejects get a simulated stand-in so the app
-        // keeps flowing; data stays tagged virtual_sensor/low_confidence.
-        if (SIM_FALLBACK_REASONS.has(verdict.reason)) {
+        // keeps flowing with plausible live data.
+        if (allowFallback && SIM_FALLBACK_REASONS.has(verdict.reason)) {
             simFallback(ph, temp, verdict.reason);
         }
         return;

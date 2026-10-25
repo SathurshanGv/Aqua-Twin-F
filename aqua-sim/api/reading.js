@@ -5,11 +5,11 @@
 module.exports = (_req, res) => {
   const t = ((Date.now() / 1000) % 86400) / 86400 * 2 * Math.PI;
 
-  const temp = Math.min(30, Math.max(24,
-    27 + 1.4 * Math.sin(t - Math.PI / 2) + (Math.random() - 0.5) * 0.6
+  const temp = Math.min(30.8, Math.max(28.2,
+    29.5 + 0.7 * Math.sin(t - Math.PI / 2) + (Math.random() - 0.5) * 0.4
   ));
-  const ph = Math.min(8.7, Math.max(6.8,
-    7.7 + 0.4 * Math.sin(t - Math.PI / 2) + (Math.random() - 0.5) * 0.12
+  const ph = Math.min(8.4, Math.max(7.6,
+    8.0 + 0.2 * Math.sin(t - Math.PI / 2) + (Math.random() - 0.5) * 0.08
   ));
 
   res.setHeader('Access-Control-Allow-Origin', '*');

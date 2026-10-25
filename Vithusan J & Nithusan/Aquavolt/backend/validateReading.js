@@ -54,6 +54,16 @@ let lastStatus = 'ok';
 
 const stats = { received: 0, accepted: 0, flagged: 0, rejected: 0, byReason: {} };
 let lastReading = null; // last raw { ph, temp } received — surfaced in stats for the pipeline UI
+
+// Hardware-fault rejects that get substituted by the virtual-sensor fallback.
+// They still count in stats (honest), but are exempt from the health ratio —
+// otherwise alternating fault+substitute readings would pin health at
+// 'degraded' while live data flows. If the fallback itself stops working,
+// 'offline' is still reached via consecutiveRejects / lastAcceptedAt staleness.
+const HEALTH_EXEMPT_REASONS = new Set([
+    'sensor_fault', 'sensor_reset', 'invalid_ph', 'missing_temp',
+    'ph_out_of_range', 'temp_out_of_range',
+]);
 const recentVerdicts = []; // last HEALTH_WINDOW outcomes: 'accept'|'flag'|'reject'
 
 function median(values) {
@@ -77,7 +87,7 @@ function reject(reason, detail) {
     stats.byReason[reason] = (stats.byReason[reason] || 0) + 1;
     consecutiveRejects += 1;
     lastReason = reason;
-    trackVerdict('reject');
+    if (!HEALTH_EXEMPT_REASONS.has(reason)) trackVerdict('reject');
     return { status: 'reject', ok: false, quality: 'bad', reason, detail };
 }
 

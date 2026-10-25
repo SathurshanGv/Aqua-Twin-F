@@ -8,7 +8,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 # Python deps first (TF is the big layer — cache it separately)
-COPY ml_models/requirements.txt ./ml_models/requirements.txt
+# requirements-ml.txt mirrors ml_models/requirements.txt — ml_models itself is
+# excluded from the upload (.railwayignore) because the Railway volume at
+# /app/ml_models already carries all predictors + .joblib artifacts.
+COPY requirements-ml.txt ./ml_models/requirements.txt
 RUN pip3 install --break-system-packages --no-cache-dir -r ml_models/requirements.txt
 
 # Install all deps incl. dev (needed for tsc), build, then prune
@@ -17,11 +20,9 @@ RUN npm ci
 COPY . .
 RUN npm run build && npm prune --omit=dev
 
-# Bake the small ml_models files (predictors, scalers, h5) aside — the
-# Railway volume mounts over /app/ml_models, so entrypoint seeds it with
-# the baked copies on first boot. Large .joblib files are pushed into the
-# volume afterwards via `railway ssh`.
-COPY ml_models /app/ml_models_baked
+# ml_models is NOT baked into the image — the Railway volume mounted at
+# /app/ml_models already contains all predictors + artifacts (uploaded via
+# railway ssh). start.sh skips seeding when no baked dir exists.
 
 ENV NODE_ENV=production \
     PYTHON_PATH=python3 \

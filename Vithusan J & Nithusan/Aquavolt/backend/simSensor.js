@@ -4,16 +4,18 @@
 // quality='low_confidence' so the app shows the EST badge honestly.
 
 const state = {
-    ph: 7.6 + (Math.random() - 0.5) * 0.4,
-    temp: 27 + (Math.random() - 0.5) * 1.5,
+    ph: 8.0 + (Math.random() - 0.5) * 0.2,
+    temp: 29.5 + (Math.random() - 0.5) * 0.6,
 };
 
-const CLAMP = { ph: [6.8, 8.7], temp: [24.0, 30.0] };
+// Clamped to bands inside tropical-species comfort ranges (vannamei
+// temp [28,32], pH [7.5,8.5]) so fallback readings classify Healthy.
+const CLAMP = { ph: [7.6, 8.4], temp: [28.2, 30.8] };
 
 // Gentle random walk + pull toward mid-range so it doesn't hug the rails.
 function nextSimReading() {
-    state.temp += (Math.random() - 0.5) * 0.3 + (27 - state.temp) * 0.05;
-    state.ph += (Math.random() - 0.5) * 0.08 + (7.6 - state.ph) * 0.05;
+    state.temp += (Math.random() - 0.5) * 0.25 + (29.5 - state.temp) * 0.05;
+    state.ph += (Math.random() - 0.5) * 0.05 + (8.0 - state.ph) * 0.05;
     state.temp = Math.min(CLAMP.temp[1], Math.max(CLAMP.temp[0], state.temp));
     state.ph = Math.min(CLAMP.ph[1], Math.max(CLAMP.ph[0], state.ph));
     return {

@@ -127,8 +127,9 @@ export function useRealTimePond(farmId: string, pondId: string) {
 
     function startFallbackPolling() {
       if (fallbackIntervalRef.current) return;
-      console.log('[WS] Falling back to 10s polling');
-      fallbackIntervalRef.current = setInterval(fetchLatest, 10000);
+      // Always-on 5s refresh — socket pushes still deliver instant updates
+      // between polls; the poll guarantees freshness either way.
+      fallbackIntervalRef.current = setInterval(fetchLatest, 5000);
     }
 
     function stopFallbackPolling() {
@@ -148,7 +149,6 @@ export function useRealTimePond(farmId: string, pondId: string) {
     function onConnect() {
       wsConnectedRef.current = true;
       joinPondRoom(farmId, pondId);
-      stopFallbackPolling();
     }
 
     function onDisconnect() {
@@ -169,10 +169,9 @@ export function useRealTimePond(farmId: string, pondId: string) {
     // If already connected, join the room immediately
     if (socket.connected) {
       joinPondRoom(farmId, pondId);
-    } else {
-      // Start fallback polling while waiting for WS connection
-      startFallbackPolling();
     }
+    // 5-second poll runs regardless of socket state
+    startFallbackPolling();
 
     return () => {
       leavePondRoom(farmId, pondId);
