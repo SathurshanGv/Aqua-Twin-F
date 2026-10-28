@@ -70,15 +70,21 @@ try:
         thresh_path  = os.path.join(artifact_dir, f'{sid}_thresholds.json')
 
         entry = {}
-        if os.path.exists(rf_path) and os.path.exists(rf_scaler):
-            entry['rf']     = joblib.load(rf_path)
-            entry['scaler'] = joblib.load(rf_scaler)
+        # Prefer LSTM (smaller, captures temporal patterns). Load RF eagerly
+        # only when the LSTM is missing — the station4 RF is ~137 MB and
+        # loading it per spawn exceeds the bridge timeout / container memory.
         if TF_AVAILABLE and os.path.exists(lstm_path) and os.path.exists(lstm_scaler):
             try:
-                entry['lstm']        = tf_load_model(lstm_path)
+                entry['lstm']        = tf_load_model(lstm_path, compile=False)
                 entry['lstm_scaler'] = joblib.load(lstm_scaler)
             except Exception:
                 pass  # LSTM model incompatible with current Keras version; skip
+        if 'lstm' not in entry and os.path.exists(rf_path) and os.path.exists(rf_scaler):
+            try:
+                entry['rf']     = joblib.load(rf_path)
+                entry['scaler'] = joblib.load(rf_scaler)
+            except Exception:
+                pass  # oversized or incompatible artifact; fall through to rules
         if os.path.exists(thresh_path):
             with open(thresh_path) as f:
                 entry['thresholds'] = json.load(f)
