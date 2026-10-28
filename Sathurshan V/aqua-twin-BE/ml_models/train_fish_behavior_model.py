@@ -22,8 +22,8 @@ import joblib
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(SCRIPT_DIR, '..', 'data', 'training_sample_10k.csv')
-MODEL_PATH = os.path.join(SCRIPT_DIR, 'fish_behavior_model.joblib')
-SCALER_PATH = os.path.join(SCRIPT_DIR, 'fish_behavior_scaler.joblib')
+MODEL_PATH = os.path.join(SCRIPT_DIR, 'artifacts', 'fish_behavior', 'fish_behavior_model.joblib')
+SCALER_PATH = os.path.join(SCRIPT_DIR, 'artifacts', 'fish_behavior', 'fish_behavior_scaler.joblib')
 
 # Stress computation functions (matching fish_behavior_predictor.py)
 def do_stress(do_val):

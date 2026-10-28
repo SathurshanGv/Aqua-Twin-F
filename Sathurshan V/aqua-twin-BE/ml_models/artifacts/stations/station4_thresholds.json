@@ -1,0 +1,119 @@
+{
+  "station_id": "station4",
+  "species": "mudcrab",
+  "row_count": 14999,
+  "parameters": {
+    "temperature": {
+      "mean": 26.6629,
+      "std": 2.3017,
+      "min": 25.0,
+      "max": 32.0,
+      "p5": 25.0,
+      "p95": 31.9132,
+      "data_optimal": [
+        25.0,
+        28.1437
+      ],
+      "acceptable": [
+        25.0,
+        31.9132
+      ],
+      "species_optimal": [
+        25.0,
+        32.0
+      ]
+    },
+    "ph": {
+      "mean": 7.4612,
+      "std": 0.4787,
+      "min": 7.0,
+      "max": 8.4,
+      "p5": 7.0,
+      "p95": 8.4,
+      "data_optimal": [
+        7.0,
+        7.7992
+      ],
+      "acceptable": [
+        7.0,
+        8.4
+      ],
+      "species_optimal": [
+        7.0,
+        8.4
+      ]
+    },
+    "dissolved_oxygen": {
+      "mean": 7.026,
+      "std": 0.5239,
+      "min": 4.9444,
+      "max": 9.0401,
+      "p5": 6.1771,
+      "p95": 7.9038,
+      "data_optimal": [
+        6.6741,
+        7.3715
+      ],
+      "acceptable": [
+        6.1771,
+        7.9038
+      ],
+      "species_optimal": [
+        4.0,
+        8.0
+      ]
+    },
+    "ammonia": {
+      "mean": 0.0828,
+      "std": 0.0269,
+      "min": 0.004,
+      "max": 0.1788,
+      "p5": 0.0448,
+      "p95": 0.1373,
+      "data_optimal": [
+        0.0648,
+        0.0962
+      ],
+      "acceptable": [
+        0.0448,
+        0.1373
+      ],
+      "species_optimal": [
+        0.0,
+        0.4
+      ]
+    },
+    "turbidity": {
+      "mean": 25.0278,
+      "std": 22.3467,
+      "min": 10.0,
+      "max": 80.0,
+      "p5": 10.0,
+      "p95": 80.0,
+      "data_optimal": [
+        10.0,
+        30.0752
+      ],
+      "acceptable": [
+        10.0,
+        80.0
+      ]
+    },
+    "nitrate": {
+      "mean": 1.991,
+      "std": 0.3626,
+      "min": 0.6014,
+      "max": 3.0807,
+      "p5": 1.3926,
+      "p95": 2.5529,
+      "data_optimal": [
+        1.7304,
+        2.2581
+      ],
+      "acceptable": [
+        1.3926,
+        2.5529
+      ]
+    }
+  }
+}

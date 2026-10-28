@@ -19,6 +19,31 @@ export interface RiskFactors {
   nitriteRisk?: RiskLevelShort;
 }
 
+export interface ParamBand {
+  min: number;
+  max: number;
+}
+
+/**
+ * Continuous per-parameter score (0–100) for farm readiness.
+ * 100 inside the optimal band; linear falloff reaching 0 at hard edges
+ * derived from the band width (hardMin = min − 0.75·span, hardMax = max +
+ * 0.75·span, clamped ≥ 0 for physically non-negative params).
+ * Replaces the coarse {low:100, medium:60, high:20} step scoring.
+ */
+export function scoreParamContinuous(value: number, band: ParamBand): number {
+  const { min, max } = band;
+  if (value >= min && value <= max) return 100;
+  const span = Math.max(max - min, 0.1);
+  if (value < min) {
+    const hardMin = Math.max(min - span * 0.75, 0);
+    if (hardMin === min) return value >= min ? 100 : 0;
+    return Math.max(0, Math.round(100 * (value - hardMin) / (min - hardMin)));
+  }
+  const hardMax = max + span * 0.75;
+  return Math.max(0, Math.round(100 * (hardMax - value) / (hardMax - max)));
+}
+
 export interface TrendData {
   ph?: number[];
   dissolvedOxygen?: number[];

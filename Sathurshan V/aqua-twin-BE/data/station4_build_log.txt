@@ -1,0 +1,39 @@
+
+======================================================================
+  STATION 4 — MUD CRAB (Scylla spp.) DATASET BUILD
+  2026-10-28 11:42:47
+======================================================================
+
+======================================================================
+  PHASE 1: REAL DATA INGESTION
+======================================================================
+Source: C:\Users\Sathu\Documents\Aqua Twin\Sathurshan V\Dataset\Mudcrab\mudcrab_source.csv
+Rows: 6,705
+  bangladesh_crustacean: 4,552 rows · ph [6.51–8.30] · temp [18.0–32.0] · turbidity real 4,552 · DO real 0
+  indonesia_fishpond: 2,153 rows · ph [4.51–10.50] · temp [15.0–38.0] · turbidity real 2,153 · DO real 2,153
+
+======================================================================
+  PHASE 2: TIMELINE — 20-min diurnal backbone + real-row injection
+======================================================================
+Timeline rows: 15,000 @20-min cadence (208 simulated days)
+Real rows (6,705) = distribution anchors for the walk (snapshots, not telemetry — no public crab time-series exists)
+
+======================================================================
+  PHASE 3: CHEMISTRY SYNTHESIS (generated — documented)
+======================================================================
+  dissolved_oxygen: 0 real + 15,000 generated (temp-saturation AR(1), real ratio-anchored)
+  ammonia: generated pH-linked, band (0.0, 0.4)
+  nitrate: band (0.3, 5.0) · manganese: band (0.05, 0.7)
+  turbidity: real where present, else band (10.0, 80.0)
+
+======================================================================
+  PHASE 4: FEATURE ENGINEERING (v2 schema)
+======================================================================
+  engineered columns: 50 (lags 1/3/6/18 · rolls · trends · ratios)
+
+======================================================================
+  PHASE 5: EXPORT
+======================================================================
+  saved C:\Users\Sathu\Documents\Aqua Twin\Sathurshan V\aqua-twin-BE\ml_models\..\data\station4_mudcrab.csv  (14,999 rows, 73 cols)
+  real-anchored rows: 0 · generated: 14,999
+  ph [7.00–8.40] · temp [25.0–32.0] · DO [4.94–9.04] · NH3 [0.004–0.179]

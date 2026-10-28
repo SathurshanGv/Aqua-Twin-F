@@ -1,0 +1,23 @@
+{
+  "features": [
+    "ph",
+    "temp",
+    "hour",
+    "d_ph",
+    "d_temp"
+  ],
+  "thresholds": {
+    "flag": 0.45,
+    "reject": 0.2
+  },
+  "species_to_station": {
+    "murrel": "station1",
+    "catla": "station2",
+    "mudcrab": "station4",
+    "mud_crab": "station4",
+    "scylla": "station4"
+  },
+  "default_station": "station3",
+  "trained_at": "2026-10-28T10:52:12.277244",
+  "seed": 42
+}

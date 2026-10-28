@@ -3,7 +3,7 @@ import { PondProfileModel, DEFAULT_THRESHOLDS, CriticalThresholds } from '../mod
 import { PondState } from '../types';
 import { logger } from '../utils/logger';
 import { enqueueNotification } from './queueService';
-import { emitPondUpdate, emitFarmAlert } from './websocketService';
+import { emitPondUpdate, emitFarmAlert, emitReadinessUpdate } from './websocketService';
 import { UserModel } from '../models/User';
 
 // Cached pond profiles (thresholds) — avoids a DB hit on every reading.
@@ -12,6 +12,21 @@ const profileCache = new Map<string, { at: number; thresholds: CriticalThreshold
 
 // Edge-triggered alert state: alert only on transition INTO critical.
 const lastCriticalByPond = new Map<string, boolean>();
+
+// Readiness auto-recalc throttle — the sim heartbeat writes every ~30s, so
+// recalc at most once per 5 min per farm.
+const READINESS_RECALC_MS = 5 * 60 * 1000;
+const lastReadinessCalcByFarm = new Map<string, number>();
+
+function maybeRecalculateReadiness(farmId: string): void {
+  const last = lastReadinessCalcByFarm.get(farmId) ?? 0;
+  if (Date.now() - last < READINESS_RECALC_MS) return;
+  lastReadinessCalcByFarm.set(farmId, Date.now());
+  void import('./readinessService')
+    .then(({ calculateAndStoreReadiness }) => calculateAndStoreReadiness(farmId))
+    .then((readiness) => emitReadinessUpdate(farmId, { ...readiness }))
+    .catch((err) => logger.warn('Readiness auto-recalc failed', err));
+}
 
 async function getThresholds(farmId: string, pondId: string): Promise<CriticalThresholds> {
   const key = `${farmId}:${pondId}`;
@@ -76,6 +91,10 @@ export async function updatePondState(state: PondState): Promise<void> {
 
   // Emit real-time update to all subscribed WebSocket clients
   emitPondUpdate(state.farmId, state.pondId, state);
+
+  // Throttled farm-readiness recalculation so the dashboard badge tracks
+  // live data without hammering MongoDB on every reading.
+  maybeRecalculateReadiness(state.farmId);
 
   // Critical check against the pond's configured thresholds (generic
   // defaults when no profile exists). Missing params never trigger.

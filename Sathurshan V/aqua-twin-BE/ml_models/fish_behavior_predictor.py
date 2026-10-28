@@ -29,8 +29,8 @@ import sys
 import json
 import os
 
-MODEL_PATH = os.path.join(os.path.dirname(__file__), 'fish_behavior_model.joblib')
-SCALER_PATH = os.path.join(os.path.dirname(__file__), 'fish_behavior_scaler.joblib')
+MODEL_PATH = os.path.join(os.path.dirname(__file__), 'artifacts', 'fish_behavior', 'fish_behavior_model.joblib')
+SCALER_PATH = os.path.join(os.path.dirname(__file__), 'artifacts', 'fish_behavior', 'fish_behavior_scaler.joblib')
 
 USE_ML_MODEL = False
 model = None

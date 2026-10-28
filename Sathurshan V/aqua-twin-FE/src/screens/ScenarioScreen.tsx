@@ -70,6 +70,19 @@ const styles = StyleSheet.create({
   },
   statusPillTextConnected: { color: Colors.successDark },
   statusPillTextOffline: { color: Colors.gray500 },
+  simLabBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: BorderRadius.full,
+    backgroundColor: Colors.infoLight,
+    borderWidth: 1,
+    borderColor: Colors.info,
+  },
+  simLabBtnText: {
+    fontSize: 11,
+    fontWeight: Typography.semibold,
+    color: Colors.infoDark,
+  },
   headerSubtitle: {
     fontSize: Typography.xs,
     color: Colors.textSecondary,
@@ -216,7 +229,7 @@ const styles = StyleSheet.create({
 export const ScenarioScreen: React.FC = () => {
   const navigation = useNavigation<NavProp>();
   const { currentPond, selectedSpeciesId } = usePondStore();
-  const { scenarios, loading, setLoading, setScenarios, addScenario } =
+  const { scenarios, loading, setLoading, setScenarios, addScenario, setPredictionResult } =
     useScenarioStore();
 
   // Default the station to the species picked on the Dashboard —
@@ -273,6 +286,10 @@ export const ScenarioScreen: React.FC = () => {
         result.source = 'simulated';
       }
 
+      // Keep the result in the store — PredictionResultScreen sends it to
+      // Gemini for the action plan, and AdvisorScreen uses it for context.
+      setPredictionResult(result);
+
       addScenario({
         scenarioId: result.scenarioId,
         farmId: FARM_ID,
@@ -314,11 +331,20 @@ export const ScenarioScreen: React.FC = () => {
       <View style={styles.header}>
         <View style={styles.headerTop}>
           <Text style={styles.headerTitle}>What-If Scenario</Text>
-          <View style={[styles.statusPill, isConnected ? styles.statusPillConnected : styles.statusPillOffline]}>
-            <View style={[styles.statusDot, isConnected ? styles.statusDotConnected : styles.statusDotOffline]} />
-            <Text style={[styles.statusPillText, isConnected ? styles.statusPillTextConnected : styles.statusPillTextOffline]}>
-              {backendConnected === null ? 'Checking…' : isConnected ? 'ML Backend' : 'Local Sim'}
-            </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+            <View style={[styles.statusPill, isConnected ? styles.statusPillConnected : styles.statusPillOffline]}>
+              <View style={[styles.statusDot, isConnected ? styles.statusDotConnected : styles.statusDotOffline]} />
+              <Text style={[styles.statusPillText, isConnected ? styles.statusPillTextConnected : styles.statusPillTextOffline]}>
+                {backendConnected === null ? 'Checking…' : isConnected ? 'ML Backend' : 'Local Sim'}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={styles.simLabBtn}
+              activeOpacity={0.75}
+              onPress={() => navigation.navigate('SimulationLab')}
+            >
+              <Text style={styles.simLabBtnText}>🧪 Lab</Text>
+            </TouchableOpacity>
           </View>
         </View>
         <Text style={styles.headerSubtitle}>

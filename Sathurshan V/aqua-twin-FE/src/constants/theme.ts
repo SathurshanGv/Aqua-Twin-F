@@ -1,68 +1,69 @@
 export const Colors = {
-  // Primary Aqua Twin Colors
-  primary: '#0EA5E9',
-  primaryDark: '#0284C7',
+  // Primary Aqua Twin Colors — deeper, more saturated cyan for a premium feel
+  primary: '#0284C7',
+  primaryDark: '#075985',
   primaryLight: '#38BDF8',
-  
+
   // Secondary Colors
   secondary: '#10B981',
   secondaryDark: '#059669',
   secondaryLight: '#34D399',
-  
+
   // Accent Colors
   accent: '#F59E0B',
-  accentDark: '#D97706',
+  accentDark: '#B45309',
   accentLight: '#FCD34D',
-  
+
   // Status Colors
   success: '#10B981',
   successLight: '#D1FAE5',
   successDark: '#047857',
-  
+
   warning: '#F59E0B',
   warningLight: '#FEF3C7',
-  warningDark: '#D97706',
-  
+  warningDark: '#B45309',
+
   error: '#EF4444',
   errorLight: '#FEE2E2',
-  errorDark: '#DC2626',
-  
-  info: '#3B82F6',
-  infoLight: '#DBEAFE',
-  infoDark: '#2563EB',
-  
-  // Neutral Colors
+  errorDark: '#B91C1C',
+
+  info: '#0284C7',
+  infoLight: '#E0F2FE',
+  infoDark: '#0369A1',
+
+  // Neutral Colors — cool slate family (blue-tinted, softer than pure gray)
   white: '#FFFFFF',
-  gray50: '#F9FAFB',
-  gray100: '#F3F4F6',
-  gray200: '#E5E7EB',
-  gray300: '#D1D5DB',
-  gray400: '#9CA3AF',
-  gray500: '#6B7280',
-  gray600: '#4B5563',
-  gray700: '#374151',
-  gray800: '#1F2937',
-  gray900: '#111827',
-  
-  // Background Colors
-  background: '#F8FAFC',
+  gray50: '#F8FAFC',
+  gray100: '#F1F5F9',
+  gray200: '#E2E8F0',
+  gray300: '#CBD5E1',
+  gray400: '#94A3B8',
+  gray500: '#64748B',
+  gray600: '#475569',
+  gray700: '#334155',
+  gray800: '#1E293B',
+  gray900: '#0F172A',
+
+  // Background Colors — soft blue-tinted canvas
+  background: '#F3F7FB',
   surface: '#FFFFFF',
+  surfaceSoft: '#F8FAFC',
   card: '#FFFFFF',
-  
-  // Text Colors
-  textPrimary: '#111827',
-  textSecondary: '#6B7280',
-  textTertiary: '#9CA3AF',
+
+  // Text Colors — slightly softer than pure black for premium typography
+  textPrimary: '#0F172A',
+  textSecondary: '#475569',
+  textTertiary: '#94A3B8',
   textInverse: '#FFFFFF',
-  
-  // Border Colors
-  border: '#E5E7EB',
-  borderLight: '#F3F4F6',
-  borderDark: '#D1D5DB',
-  
-  // Shadow Colors
-  shadow: 'rgba(0, 0, 0, 0.1)',
-  shadowDark: 'rgba(0, 0, 0, 0.15)',
+
+  // Border Colors — softer, tinted edges
+  border: '#E2E8F0',
+  borderLight: '#EDF2F7',
+  borderDark: '#CBD5E1',
+
+  // Shadow Colors — navy-tinted (diffuse colored shadows = premium)
+  shadow: 'rgba(15, 55, 90, 0.12)',
+  shadowDark: 'rgba(15, 45, 75, 0.18)',
 };
 
 export const Spacing = {
@@ -76,11 +77,11 @@ export const Spacing = {
 };
 
 export const BorderRadius = {
-  sm: 4,
-  md: 8,
-  lg: 12,
-  xl: 16,
-  xxl: 24,
+  sm: 6,
+  md: 10,
+  lg: 14,
+  xl: 18,
+  xxl: 26,
   full: 9999,
 };
 
@@ -107,30 +108,30 @@ export const Typography = {
 export const Shadow = {
   sm: {
     shadowColor: Colors.shadow,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.5,
+    shadowRadius: 6,
+    elevation: 2,
   },
   md: {
     shadowColor: Colors.shadow,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.8,
+    shadowRadius: 14,
+    elevation: 4,
   },
   lg: {
     shadowColor: Colors.shadow,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 6,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 1,
+    shadowRadius: 22,
+    elevation: 8,
   },
   xl: {
     shadowColor: Colors.shadowDark,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    elevation: 10,
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 1,
+    shadowRadius: 30,
+    elevation: 12,
   },
 };

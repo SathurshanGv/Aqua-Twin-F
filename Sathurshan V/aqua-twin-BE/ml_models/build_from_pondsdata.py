@@ -28,7 +28,7 @@ import numpy as np
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, 'data')
-DATASET_DIR = os.path.join(os.path.dirname(BASE_DIR), 'Dataset', 'Pondsdata')
+DATASET_DIR = os.path.join(os.path.dirname(os.path.dirname(BASE_DIR)), 'Dataset', 'Pondsdata')
 
 OUTPUT_V2     = os.path.join(DATA_DIR, 'cleaned_unified_pond_data_v2.csv')
 OUTPUT_SAMPLE = os.path.join(DATA_DIR, 'training_sample_10k.csv')

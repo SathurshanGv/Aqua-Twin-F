@@ -32,6 +32,7 @@ STATION_SPECIES = {
     'station1': 'murrel',
     'station2': 'catla',
     'station3': 'multispecies',
+    'station4': 'mudcrab',
 }
 
 # Per-station model cache: { station_id: { 'rf': model, 'lstm': model, 'scaler': scaler } }
@@ -61,11 +62,12 @@ try:
             return _model_cache[station_id]
 
         sid = station_id.lower().replace(' ', '')
-        rf_path      = os.path.join(SCRIPT_DIR, f'{sid}_rf_model.joblib')
-        lstm_path    = os.path.join(SCRIPT_DIR, f'{sid}_lstm_model.h5')
-        rf_scaler    = os.path.join(SCRIPT_DIR, f'{sid}_rf_scaler.joblib')
-        lstm_scaler  = os.path.join(SCRIPT_DIR, f'{sid}_lstm_scaler.joblib')
-        thresh_path  = os.path.join(SCRIPT_DIR, f'{sid}_thresholds.json')
+        artifact_dir = os.path.join(SCRIPT_DIR, 'artifacts', 'stations')
+        rf_path      = os.path.join(artifact_dir, f'{sid}_rf_model.joblib')
+        lstm_path    = os.path.join(artifact_dir, f'{sid}_lstm_model.h5')
+        rf_scaler    = os.path.join(artifact_dir, f'{sid}_rf_scaler.joblib')
+        lstm_scaler  = os.path.join(artifact_dir, f'{sid}_lstm_scaler.joblib')
+        thresh_path  = os.path.join(artifact_dir, f'{sid}_thresholds.json')
 
         entry = {}
         if os.path.exists(rf_path) and os.path.exists(rf_scaler):
@@ -85,7 +87,7 @@ try:
         return entry
 
     # Pre-check: are any station models available?
-    for _sid in ['station1', 'station2', 'station3']:
+    for _sid in ['station1', 'station2', 'station3', 'station4']:
         _m = _load_station_models(_sid)
         if 'rf' in _m or 'lstm' in _m:
             USE_ML_MODEL = True
@@ -113,8 +115,9 @@ def _load_tropical_model(species_key):
     if sid in _tropical_model_cache:
         return _tropical_model_cache[sid]
 
-    model_path   = os.path.join(SCRIPT_DIR, f'tropical_{sid}_rf_model.joblib')
-    scaler_path  = os.path.join(SCRIPT_DIR, f'tropical_{sid}_rf_scaler.joblib')
+    artifact_dir = os.path.join(SCRIPT_DIR, 'artifacts', 'tropical')
+    model_path   = os.path.join(artifact_dir, f'tropical_{sid}_rf_model.joblib')
+    scaler_path  = os.path.join(artifact_dir, f'tropical_{sid}_rf_scaler.joblib')
 
     entry = {}
     if os.path.exists(model_path) and os.path.exists(scaler_path):
@@ -723,7 +726,7 @@ def predict_ml(current, adjustments, duration_hours):
 
     station_id = current.get('stationId', current.get('pondId', 'station1')).lower()
     # Normalise: map pondId to stationId if needed
-    if station_id not in ('station1', 'station2', 'station3'):
+    if station_id not in ('station1', 'station2', 'station3', 'station4'):
         station_id = 'station1'  # default fallback station
 
     models = _load_station_models(station_id)

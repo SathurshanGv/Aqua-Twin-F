@@ -106,6 +106,17 @@ export interface FarmReadiness {
     nitriteRisk?: RiskLevel;
     overall: RiskLevel;
   };
+  // Composite breakdown — deployment readiness means "sensors attached,
+  // setup done, water right for the species", not just water quality.
+  components?: {
+    waterQuality: number;
+    sensorHealth: number;
+    connectivity: number;
+    configuration: number;
+    stability: number;
+  };
+  checklist?: { id: string; label: string; passed: boolean; detail?: string }[];
+  speciesKey?: string;
   calculatedAt: Date;
 }
 

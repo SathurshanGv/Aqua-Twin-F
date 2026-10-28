@@ -9,6 +9,10 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../navigation/AppNavigator';
 import { LiveParameterCard } from '../components/dashboard/LiveParameterCard';
 import { ParameterChart } from '../components/dashboard/ParameterChart';
 import { RealVsSimulatedToggle } from '../components/dashboard/RealVsSimulatedToggle';
@@ -172,6 +176,45 @@ const styles = StyleSheet.create({
   tankSection: {
     marginBottom: Spacing.md,
   },
+  simLabCard: {
+    borderRadius: BorderRadius.xl,
+    overflow: 'hidden',
+    marginBottom: Spacing.lg,
+    borderWidth: 1,
+    borderColor: Colors.borderLight,
+    ...Shadow.sm,
+  },
+  simLabGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.md,
+  },
+  simLabIconWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: 'rgba(99,102,241,0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: Spacing.sm,
+  },
+  simLabIcon: { fontSize: 20 },
+  simLabTextWrap: { flex: 1 },
+  simLabTitle: {
+    fontSize: Typography.sm,
+    fontWeight: Typography.bold,
+    color: Colors.textPrimary,
+  },
+  simLabSub: {
+    fontSize: Typography.xs,
+    color: Colors.textSecondary,
+    marginTop: 1,
+  },
+  simLabChevron: {
+    fontSize: 22,
+    color: Colors.textTertiary,
+    marginLeft: Spacing.xs,
+  },
   parameterGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -245,10 +288,12 @@ const HealthBanner = ({ score }: { score: number }) => {
   const isGood = score >= 70;
   const isWarning = score >= 40 && score < 70;
 
-  const bannerStyle = [
-    styles.healthBanner,
-    isGood ? styles.healthBannerGood : isWarning ? styles.healthBannerWarning : styles.healthBannerCritical,
-  ];
+  const gradient: [string, string] = isGood
+    ? ['#ECFDF5', '#F0FDF8']
+    : isWarning
+      ? ['#FFFBEB', '#FEF9EC']
+      : ['#FEF2F2', '#FDF4F4'];
+  const accent = isGood ? Colors.success : isWarning ? Colors.warning : Colors.error;
 
   const healthTextStyle = [
     styles.healthText,
@@ -261,7 +306,12 @@ const HealthBanner = ({ score }: { score: number }) => {
   ];
 
   return (
-    <View style={bannerStyle}>
+    <LinearGradient
+      colors={gradient}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[styles.healthBanner, { borderColor: accent + '55' }]}
+    >
       <View style={styles.healthBannerContent}>
         <View>
           <Text style={styles.labelText}>Farm Health</Text>
@@ -276,19 +326,17 @@ const HealthBanner = ({ score }: { score: number }) => {
           </Text>
         </View>
       </View>
-      <View style={{ marginTop: 8 }}>
-        <View style={{ height: 4, borderRadius: 2, backgroundColor: Colors.gray300, overflow: 'hidden' }}>
-          <View
-            style={{
-              height: 4,
-              borderRadius: 2,
-              backgroundColor: isGood ? Colors.success : isWarning ? Colors.warning : Colors.error,
-              width: `${score}%`,
-            }}
+      <View style={{ marginTop: 12 }}>
+        <View style={{ height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.9)', overflow: 'hidden' }}>
+          <LinearGradient
+            colors={[accent, accent + 'CC']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={{ height: 5, borderRadius: 3, width: `${score}%` }}
           />
         </View>
       </View>
-    </View>
+    </LinearGradient>
   );
 };
 
@@ -301,6 +349,7 @@ const HISTORY_RANGES = [
 ] as const;
 
 export const DashboardScreen: React.FC = () => {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { currentPond, isSimulated, pondHistory, setPondHistory, loading, error,
     sensorHealth, setSensorHealth, selectedSpeciesId, setSelectedSpecies,
     speciesLoaded, setSpeciesLoaded } = usePondStore();
@@ -566,6 +615,29 @@ export const DashboardScreen: React.FC = () => {
             />
           </View>
         )}
+
+        {/* Simulation Lab entry */}
+        <TouchableOpacity
+          style={styles.simLabCard}
+          activeOpacity={0.85}
+          onPress={() => navigation.navigate('SimulationLab')}
+        >
+          <LinearGradient
+            colors={['#EEF2FF', '#E0E7FF']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.simLabGradient}
+          >
+            <View style={styles.simLabIconWrap}>
+              <Text style={styles.simLabIcon}>🧪</Text>
+            </View>
+            <View style={styles.simLabTextWrap}>
+              <Text style={styles.simLabTitle}>Simulation Lab</Text>
+              <Text style={styles.simLabSub}>Adjust parameters → watch the pond react</Text>
+            </View>
+            <Text style={styles.simLabChevron}>›</Text>
+          </LinearGradient>
+        </TouchableOpacity>
 
         {/* Parameter Grid */}
         <View style={styles.parameterSection}>

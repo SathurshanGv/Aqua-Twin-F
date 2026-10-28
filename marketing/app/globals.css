@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --color-abyss: #04101f;
+  --color-deep: #071a2e;
+  --color-panel: #0a2238;
+  --color-line: #123a5c;
+  --color-aqua: #22d3ee;
+  --color-teal: #2dd4bf;
+  --color-violet-2: #a78bfa;
+  --color-ink: #e6f4ff;
+  --color-dim: #8fb4cf;
+  --color-glass-bg: rgba(10, 34, 56, 0.72);
+  --color-glass-border: rgba(34, 211, 238, 0.14);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html.light {
+  --color-abyss: #f2f8fc;
+  --color-deep: #e7f1f8;
+  --color-panel: #ffffff;
+  --color-line: #cfe3f0;
+  --color-aqua: #0e7490;
+  --color-teal: #0f766e;
+  --color-violet-2: #7c3aed;
+  --color-ink: #0b2536;
+  --color-dim: #4a6b82;
+  --color-glass-bg: rgba(255, 255, 255, 0.75);
+  --color-glass-border: rgba(14, 116, 144, 0.18);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-abyss);
+  color: var(--color-ink);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+::selection {
+  background: rgba(34, 211, 238, 0.35);
+}
+html.light ::selection {
+  background: rgba(14, 116, 144, 0.25);
+}
+
+.glass {
+  background: linear-gradient(160deg, var(--color-glass-bg), color-mix(in srgb, var(--color-glass-bg) 72%, transparent));
+  border: 1px solid var(--color-glass-border);
+  backdrop-filter: blur(10px);
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-aqua) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-aqua) 7%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+}

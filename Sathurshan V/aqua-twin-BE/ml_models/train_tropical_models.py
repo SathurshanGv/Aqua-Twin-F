@@ -18,6 +18,7 @@ Usage:
 Requirements: scikit-learn, pandas, numpy, joblib
 """
 
+import argparse
 import os
 import sys
 import json
@@ -67,9 +68,31 @@ RANDOM_SEED = 42
 random.seed(RANDOM_SEED)
 np.random.seed(RANDOM_SEED)
 
+# Real crustacean pond data — used as the empirical pool for mudcrab
+# sampling (real pH/temp/turbidity/DO pairs instead of uniform bands).
+CRAB_SOURCE_CSV = os.path.normpath(os.path.join(
+    SCRIPT_DIR, '..', '..', '..', 'Dataset', 'Mudcrab', 'mudcrab_source.csv'))
+_empirical_pool = None
+
+def _load_empirical_pool():
+    global _empirical_pool
+    if _empirical_pool is None:
+        if os.path.exists(CRAB_SOURCE_CSV):
+            df = pd.read_csv(CRAB_SOURCE_CSV)
+            _empirical_pool = df.dropna(subset=['ph', 'temperature'])
+            print(f'  Empirical pool: {len(_empirical_pool):,} real crustacean rows')
+        else:
+            _empirical_pool = pd.DataFrame()
+    return _empirical_pool
+
 
 def generate_random_state(species_key):
-    """Generate a random pond state within the species' optimal ranges."""
+    """Generate a random pond state within the species' optimal ranges.
+
+    For mudcrab: (ph, temperature, turbidity, dissolvedOxygen) are
+    bootstrapped from the real crustacean empirical pool (with small
+    jitter) instead of uniform band sampling — the model learns the
+    REAL joint distribution of crab-adjacent ponds."""
     profile = SPECIES_PROFILES[species_key]
     ph_range = profile['optimalPh']
     temp_range = profile['optimalTemperature']
@@ -82,6 +105,24 @@ def generate_random_state(species_key):
         lo, hi = range_dict['min'], range_dict['max']
         margin = (hi - lo) * spread
         return random.uniform(lo - margin, hi + margin)
+
+    if species_key == 'mudcrab':
+        pool = _load_empirical_pool()
+        if len(pool):
+            row = pool.sample(1).iloc[0]
+            ph = row['ph'] + np.random.normal(0, 0.05)
+            temp = row['temperature'] + np.random.normal(0, 0.3)
+            turb = row['turbidity'] if pd.notna(row.get('turbidity')) \
+                else np.random.uniform(*[turb_range['min'], turb_range['max']])
+            do = row['dissolved_oxygen'] if pd.notna(row.get('dissolved_oxygen')) \
+                else np.random.uniform(do_range['min'], do_range['max'])
+            return {
+                'temperature': round(float(np.clip(temp, temp_range['min'] - 4, temp_range['max'] + 4)), 1),
+                'ph': round(float(np.clip(ph, ph_range['min'] - 1, ph_range['max'] + 1)), 2),
+                'dissolvedOxygen': round(float(np.clip(do + np.random.normal(0, 0.4), 0.5, 16)), 2),
+                'ammonia': round(max(0.01, sample(amm_range, 0.3)), 3),
+                'turbidity': round(float(np.clip(turb + np.random.normal(0, 5), 0, 150)), 1),
+            }
 
     return {
         'temperature': round(sample(temp_range), 1),
@@ -187,13 +228,18 @@ def save_thresholds(species_key):
         'optimalAmmonia': profile['optimalAmmonia'],
         'optimalTurbidity': profile['optimalTurbidity'],
     }
-    path = os.path.join(SCRIPT_DIR, f'tropical_{species_key}_thresholds.json')
+    path = os.path.join(SCRIPT_DIR, 'artifacts', 'tropical', f'tropical_{species_key}_thresholds.json')
     with open(path, 'w') as f:
         json.dump(thresholds, f, indent=2)
     return path
 
 
 def main():
+    parser = argparse.ArgumentParser(description='Train tropical species scenario models')
+    parser.add_argument('--species', default=None,
+                        help='Train a single species (e.g. mudcrab); default trains all')
+    args = parser.parse_args()
+
     print('=' * 70)
     print('  TROPICAL SPECIES SCENARIO MODEL TRAINING')
     print('=' * 70)
@@ -201,6 +247,8 @@ def main():
     all_metrics = {}
 
     for species in TROPICAL_SPECIES:
+        if args.species and species != args.species:
+            continue
         print(f'\n--- {species} ---')
 
         # Generate synthetic data
@@ -212,8 +260,10 @@ def main():
         print(f'  Model metrics: {metrics}')
 
         # Save model + scaler
-        model_path = os.path.join(SCRIPT_DIR, f'tropical_{species}_rf_model.joblib')
-        scaler_path = os.path.join(SCRIPT_DIR, f'tropical_{species}_rf_scaler.joblib')
+        artifact_dir = os.path.join(SCRIPT_DIR, 'artifacts', 'tropical')
+        os.makedirs(artifact_dir, exist_ok=True)
+        model_path = os.path.join(artifact_dir, f'tropical_{species}_rf_model.joblib')
+        scaler_path = os.path.join(artifact_dir, f'tropical_{species}_rf_scaler.joblib')
         joblib.dump(model, model_path)
         joblib.dump(scaler, scaler_path)
 

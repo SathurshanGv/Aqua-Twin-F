@@ -80,8 +80,14 @@ function AnimatedTabItem({
         <Animated.View style={[styles.indicator, { width: indicatorWidth }]} />
       </View>
 
-      {/* Icon */}
-      <Animated.View style={[styles.iconWrap, { transform: [{ scale }] }]}>
+      {/* Icon — focused tab sits on a soft tinted pill */}
+      <Animated.View
+        style={[
+          styles.iconWrap,
+          focused && styles.iconWrapActive,
+          { transform: [{ scale }] },
+        ]}
+      >
         <Animated.Text style={[styles.iconText, { opacity }, focused && styles.iconTextActive]}>
           {config.icon}
         </Animated.Text>
@@ -102,7 +108,7 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.tabBarWrapper, { paddingBottom: insets.bottom }]}>
+    <View style={[styles.tabBarWrapper, { paddingBottom: Math.max(insets.bottom, 10) }]}>
       <View style={styles.tabBar}>
         {state.routes.map((route, index) => {
           const focused = state.index === index;
@@ -149,20 +155,25 @@ export const TabNavigator: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+  // Floating pill tab bar — margin + tinted drop shadow reads premium
+  // instead of a flat strip pinned to the screen edge.
   tabBarWrapper: {
-    backgroundColor: Colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 12,
+    backgroundColor: 'transparent',
+    paddingHorizontal: 14,
   },
   tabBar: {
     flexDirection: 'row',
-    height: 64,
+    height: 62,
     paddingHorizontal: Spacing.xs,
+    backgroundColor: Colors.surface,
+    borderRadius: BorderRadius.xxl,
+    borderWidth: 1,
+    borderColor: Colors.borderLight,
+    shadowColor: 'rgba(15, 55, 90, 0.16)',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 1,
+    shadowRadius: 24,
+    elevation: 14,
   },
   tabItem: {
     flex: 1,
@@ -187,8 +198,11 @@ const styles = StyleSheet.create({
     height: 34,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: BorderRadius.lg,
+    borderRadius: BorderRadius.full,
     marginBottom: 2,
+  },
+  iconWrapActive: {
+    backgroundColor: Colors.infoLight,
   },
   iconText: {
     fontSize: 26,

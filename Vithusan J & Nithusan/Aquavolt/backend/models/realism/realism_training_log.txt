@@ -1,0 +1,93 @@
+
+======================================================================
+  AQUAVOLT — REALISM MODEL TRAINING  (Gate 10)
+  2026-10-28 10:51:50
+======================================================================
+
+======================================================================
+  PHASE 1: DATA INGESTION
+======================================================================
+Dataset: C:\Users\Sathu\Documents\Aqua Twin\Sathurshan V\aqua-twin-BE\data\cleaned_unified_pond_data_v2.csv
+Rows: 92,691   Columns: 69
+  station1: 30,028 rows  ph [5.00–9.00]  temp [14.0–42.0]  2022-02-01 00:00:00 → 2022-12-28 23:40:00
+  station2: 31,723 rows  ph [4.99–10.00]  temp [15.0–42.0]  2022-02-01 00:00:00 → 2023-01-21 23:40:00
+  station3: 30,940 rows  ph [4.50–10.00]  temp [14.5–45.0]  2022-02-01 00:00:00 → 2023-01-20 15:00:00
+  station4: 6,705 rows (external)  sources {'bangladesh_crustacean': 4552, 'indonesia_fishpond': 2153}
+
+======================================================================
+  PHASE 2: POSITIVE SET — real rows + generated diurnal walks
+======================================================================
+  Station 1 — Murrel (Channa striata)
+    band: ph [5.10–8.70] · temp [16.4–33.0]
+    positives: 34,228 (30,028 real + 1,200 generated)
+  Station 2 — Catla (Catla catla)
+    band: ph [5.19–8.90] · temp [17.9–35.1]
+    positives: 35,923 (31,723 real + 1,200 generated)
+  Station 3 — Multi-species pond
+    band: ph [4.68–8.60] · temp [17.4–42.2]
+    positives: 46,140 (30,940 real + 1,200 generated + 11,000 live-band)
+  Station 4 — Mud crab (Scylla spp.)
+    band: ph [5.87–9.26] · temp [20.0–32.8]
+    positives: 21,905 (6,705 real + 1,200 generated + 11,000 live-band)
+
+======================================================================
+  PHASE 3: NEGATIVE SET — generated fault shapes
+======================================================================
+    fault mix: out-of-range 0.25 · spike 0.2 · stuck 0.12 · divergence 0.15 · species-mismatch 0.13 · noise 0.15
+  Station 1 — Murrel (Channa striata): 34,228 pos / 34,226 neg (100% negative)
+  Station 2 — Catla (Catla catla): 35,923 pos / 35,919 neg (100% negative)
+  Station 3 — Multi-species pond: 46,140 pos / 46,139 neg (100% negative)
+  Station 4 — Mud crab (Scylla spp.): 21,905 pos / 21,902 neg (100% negative)
+
+======================================================================
+  PHASE 4: TRAINING — RandomForestClassifier(200) per station
+======================================================================
+  Station 1 — Murrel (Channa striata): trained on 54,763 samples
+  Station 2 — Catla (Catla catla): trained on 57,473 samples
+  Station 3 — Multi-species pond: trained on 73,823 samples
+  Station 4 — Mud crab (Scylla spp.): trained on 35,045 samples
+
+======================================================================
+  PHASE 5: EVALUATION (held-out 20%)
+======================================================================
+
+  Station 1 — Murrel (Channa striata)
+    accuracy: 0.954
+    confusion (rows=true [unreal, real]):
+[[6540  305]
+ [ 321 6525]]
+    unrealistic-class: precision 0.95 · recall 0.96 · f1 0.95
+    feature importance: d_temp 0.33 · d_ph 0.28 · temp 0.18 · ph 0.17 · hour 0.03
+
+  Station 2 — Catla (Catla catla)
+    accuracy: 0.956
+    confusion (rows=true [unreal, real]):
+[[6852  332]
+ [ 300 6885]]
+    unrealistic-class: precision 0.96 · recall 0.95 · f1 0.96
+    feature importance: d_temp 0.33 · d_ph 0.27 · temp 0.21 · ph 0.17 · hour 0.02
+
+  Station 3 — Multi-species pond
+    accuracy: 0.974
+    confusion (rows=true [unreal, real]):
+[[9101  127]
+ [ 358 8870]]
+    unrealistic-class: precision 0.96 · recall 0.99 · f1 0.97
+    feature importance: d_ph 0.32 · d_temp 0.25 · temp 0.21 · ph 0.20 · hour 0.02
+
+  Station 4 — Mud crab (Scylla spp.)
+    accuracy: 0.984
+    confusion (rows=true [unreal, real]):
+[[4331   50]
+ [  94 4287]]
+    unrealistic-class: precision 0.98 · recall 0.99 · f1 0.98
+    feature importance: d_ph 0.44 · d_temp 0.31 · ph 0.13 · temp 0.12 · hour 0.01
+
+======================================================================
+  PHASE 6: EXPORT
+======================================================================
+  saved C:\Users\Sathu\Documents\Aqua Twin\Vithusan J & Nithusan\Aquavolt\backend\realism_station1.joblib
+  saved C:\Users\Sathu\Documents\Aqua Twin\Vithusan J & Nithusan\Aquavolt\backend\realism_station2.joblib
+  saved C:\Users\Sathu\Documents\Aqua Twin\Vithusan J & Nithusan\Aquavolt\backend\realism_station3.joblib
+  saved C:\Users\Sathu\Documents\Aqua Twin\Vithusan J & Nithusan\Aquavolt\backend\realism_station4.joblib
+  saved C:\Users\Sathu\Documents\Aqua Twin\Vithusan J & Nithusan\Aquavolt\backend\realism_meta.json

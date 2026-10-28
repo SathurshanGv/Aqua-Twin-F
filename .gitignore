@@ -52,3 +52,7 @@ coverage/
 # Large datasets (>50MB)
 Sathurshan V/aqua-twin-BE/data/cleaned_unified_pond_data.csv
 Sathurshan V/aqua-twin-BE/data/cleaned_unified_pond_data_v2.csv
+Sathurshan V/aqua-twin-BE/data/station4_mudcrab.csv
+
+# Office lock files
+~$*

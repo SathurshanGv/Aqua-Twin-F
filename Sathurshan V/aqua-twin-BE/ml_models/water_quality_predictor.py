@@ -29,8 +29,8 @@ import json
 import os
 import math
 
-MODEL_PATH = os.path.join(os.path.dirname(__file__), 'water_quality_model.joblib')
-SCALER_PATH = os.path.join(os.path.dirname(__file__), 'water_quality_scaler.joblib')
+MODEL_PATH = os.path.join(os.path.dirname(__file__), 'artifacts', 'water_quality', 'water_quality_model.joblib')
+SCALER_PATH = os.path.join(os.path.dirname(__file__), 'artifacts', 'water_quality', 'water_quality_scaler.joblib')
 
 USE_ML_MODEL = False
 model = None

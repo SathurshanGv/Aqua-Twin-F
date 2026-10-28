@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { formatValue } from '../../utils/formatters';
 import { Colors, Spacing, Typography, BorderRadius, Shadow } from '../../constants/theme';
 import type { ScenarioResult } from '../../types';
@@ -230,8 +231,13 @@ export const PredictionResult: React.FC<PredictionResultProps> = ({ result }) =>
     <View style={styles.container}>
       <Text style={styles.sectionLabel}>Prediction Result</Text>
 
-      {/* Hero Risk + Confidence */}
-      <View style={[styles.heroCard, { backgroundColor: risk.bg, borderColor: risk.border }]}>
+      {/* Hero Risk + Confidence — subtle vertical gradient for depth */}
+      <LinearGradient
+        colors={[risk.bg, Colors.surface]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={[styles.heroCard, { borderColor: risk.border }]}
+      >
         <View style={styles.heroLeft}>
           <Text style={styles.heroIcon}>{risk.icon}</Text>
           <Text style={[styles.heroRiskLabel, { color: risk.text }]}>{risk.label}</Text>
@@ -247,7 +253,7 @@ export const PredictionResult: React.FC<PredictionResultProps> = ({ result }) =>
           <Text style={styles.heroConfValue}>{Math.round(result.confidence * 100)}%</Text>
           <Text style={styles.heroConfSub}>forecast accuracy</Text>
         </View>
-      </View>
+      </LinearGradient>
 
       {/* Source Badge */}
       {sourceConf && (

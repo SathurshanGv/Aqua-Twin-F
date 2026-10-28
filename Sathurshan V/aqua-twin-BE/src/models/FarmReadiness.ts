@@ -22,6 +22,20 @@ const FarmReadinessSchema = new Schema<FarmReadinessDocument>(
       nitriteRisk: { type: String, enum: ['low', 'medium', 'high', 'critical'] },
       overall: { type: String, enum: ['low', 'medium', 'high', 'critical'], required: true },
     },
+    components: {
+      waterQuality: { type: Number },
+      sensorHealth: { type: Number },
+      connectivity: { type: Number },
+      configuration: { type: Number },
+      stability: { type: Number },
+    },
+    checklist: [{
+      id: { type: String, required: true },
+      label: { type: String, required: true },
+      passed: { type: Boolean, required: true },
+      detail: { type: String },
+    }],
+    speciesKey: { type: String },
     calculatedAt: { type: Date, default: Date.now },
   },
   { timestamps: true }

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/AppNavigator';
 import { PredictionResult } from '../components/scenario/PredictionResult';
+import { ActionPlanCard } from '../components/scenario/ActionPlanCard';
+import { getScenarioPlan } from '../services/geminiService';
+import { usePondStore } from '../store/usePondStore';
+import { useScenarioStore } from '../store/useScenarioStore';
+import { useAdvisorStore } from '../store/useAdvisorStore';
+import { generateId } from '../utils/helpers';
+import { showAlert } from '../utils/alert';
+import type { AdvisorResponse } from '../types';
 import { Colors, Spacing, Typography, BorderRadius, Shadow } from '../constants/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PredictionResult'>;
@@ -73,10 +81,86 @@ const styles = StyleSheet.create({
     fontWeight: Typography.bold,
     color: Colors.textInverse,
   },
+  planBtn: {
+    marginTop: Spacing.md,
+    backgroundColor: Colors.infoLight,
+    borderRadius: BorderRadius.xl,
+    paddingVertical: Spacing.md,
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: '#BFDBFE',
+  },
+  planBtnDisabled: { opacity: 0.6 },
+  planBtnText: {
+    fontSize: Typography.base,
+    fontWeight: Typography.bold,
+    color: Colors.infoDark,
+  },
 });
 
 export const PredictionResultScreen: React.FC<Props> = ({ navigation, route }) => {
   const { result, stationLabel } = route.params;
+  const [plan, setPlan] = useState<AdvisorResponse | null>(null);
+  const [planLoading, setPlanLoading] = useState(false);
+
+  // Pushes the generated plan into the Advisor chat so it appears there too.
+  const pushPlanToChat = async (adjustments: string, duration: number, advice: string) => {
+    const store = useAdvisorStore.getState();
+    const speciesKey = usePondStore.getState().selectedSpeciesId;
+    const userMsg = {
+      id: generateId(),
+      role: 'user' as const,
+      content: `Ran what-if scenario: ${adjustments} over ${duration}h on ${stationLabel ?? 'pond'} — generate an action plan`,
+      timestamp: new Date().toISOString(),
+    };
+    const assistantMsg = {
+      id: generateId(),
+      role: 'assistant' as const,
+      content: `**Scenario Master Plan — ${stationLabel ?? 'Pond'}**\n${advice}`,
+      timestamp: new Date().toISOString(),
+    };
+    try {
+      if (!store.activeSessionId) {
+        store.addMessage(userMsg);
+        store.addMessage(assistantMsg);
+        await store.createSession(userMsg, speciesKey);
+      } else {
+        store.addMessage(userMsg);
+        store.addMessage(assistantMsg);
+        await store.saveCurrentSession();
+      }
+    } catch {
+      // Chat persistence is best-effort — the inline card already shows the plan.
+    }
+  };
+
+  const handleGetPlan = async () => {
+    const { currentPond, selectedSpeciesId } = usePondStore.getState();
+    const { lastAdjustmentsText, lastDuration } = useScenarioStore.getState();
+    if (!currentPond) {
+      showAlert('No Data', 'Pond state unavailable — try again once readings load.');
+      return;
+    }
+    const adjustments = lastAdjustmentsText ?? 'Custom adjustments';
+    const duration = lastDuration ?? 24;
+
+    setPlanLoading(true);
+    try {
+      const response = await getScenarioPlan(
+        currentPond,
+        result,
+        adjustments,
+        duration,
+        result.speciesKey ?? selectedSpeciesId,
+      );
+      setPlan(response);
+      await pushPlanToChat(adjustments, duration, response.advice);
+    } catch (err) {
+      showAlert('Plan Failed', (err as Error).message ?? 'Could not generate plan');
+    } finally {
+      setPlanLoading(false);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -103,6 +187,21 @@ export const PredictionResultScreen: React.FC<Props> = ({ navigation, route }) =
         showsVerticalScrollIndicator={false}
       >
         <PredictionResult result={result} />
+
+        {!plan && (
+          <TouchableOpacity
+            style={[styles.planBtn, planLoading && styles.planBtnDisabled]}
+            onPress={handleGetPlan}
+            disabled={planLoading}
+            activeOpacity={0.85}
+          >
+            <Text style={styles.planBtnText}>
+              {planLoading ? 'Consulting Gemini…' : '✨ Get AI Action Plan'}
+            </Text>
+          </TouchableOpacity>
+        )}
+
+        {plan && <ActionPlanCard plan={plan} />}
 
         <TouchableOpacity
           style={styles.runAgainBtn}

@@ -1,4 +1,5 @@
 import sys
+import os
 import json
 import warnings
 import joblib
@@ -8,7 +9,7 @@ import pandas as pd
 warnings.filterwarnings('ignore', category=UserWarning, module='sklearn')
 
 # Load the saved model bundle
-bundle = joblib.load('virtual_do_regressor.pkl')
+bundle = joblib.load(os.path.join(os.path.dirname(__file__), 'models', 'virtual_do', 'virtual_do_regressor.pkl'))
 model = bundle['model']
 scaler = bundle.get('scaler')
 feature_names = bundle['features']

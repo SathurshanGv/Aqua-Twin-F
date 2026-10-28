@@ -85,6 +85,20 @@ STATIONS = {
         'optimal_temp': (24.0, 31.0),
         'optimal_ammonia': (0.0, 0.4),
     },
+    'station4': {
+        'species':     'mudcrab',
+        'display':     'Station 4 - Mud crab (Scylla spp.)',
+        'optimal_ph':  (7.0, 8.4),   # composite Scylla band (literature)
+        'optimal_do':  (4.0, 8.0),
+        'optimal_temp': (25.0, 32.0),
+        'optimal_ammonia': (0.0, 0.4),
+    },
+}
+
+# Per-station external source files — appended to the main dataset
+# after loading (station4 is built by build_station4_mudcrab.py).
+EXTRA_STATION_SOURCES = {
+    'station4': os.path.join(SCRIPT_DIR, '..', 'data', 'station4_mudcrab.csv'),
 }
 
 # Features used for RF training — lag features encode temporal sequence
@@ -345,6 +359,8 @@ def main():
     parser = argparse.ArgumentParser(description='Train per-station RF + NN models')
     parser.add_argument('--data', default='data/cleaned_unified_pond_data_v2.csv',
                         help='Path to cleaned dataset')
+    parser.add_argument('--station', default=None,
+                        help='Train a single station id (e.g. station4); default trains all')
     args = parser.parse_args()
 
     data_path = os.path.join(os.path.dirname(SCRIPT_DIR), args.data) \
@@ -363,7 +379,7 @@ def main():
 
     print(f'\n{"="*65}')
     print('AquaTwin - Per-Station Model Training')
-    print('3 stations x 2 models (RF + LSTM) = 6 models total')
+    print(f'{len(STATIONS)} stations x 2 models (RF + LSTM)')
     print(f'{"="*65}')
     print(f'\nLoading: {data_path}')
 
@@ -381,9 +397,22 @@ def main():
 
     print(f'Rows: {len(df):,} | Stations: {sorted(df["station_id"].str.lower().unique())}')
 
+    # Append external station sources (e.g. station4 mud crab)
+    for sid, src in EXTRA_STATION_SOURCES.items():
+        if os.path.exists(src):
+            ex = pd.read_csv(src, low_memory=False)
+            ex.columns = ex.columns.str.strip().str.lower()
+            ex['station_id'] = sid
+            df = pd.concat([df, ex], ignore_index=True)
+            print(f'  + {sid}: appended {len(ex):,} rows from {os.path.basename(src)}')
+        else:
+            print(f'  {sid}: external source not found ({src}) — skipped')
+
     results_summary = []
 
     for station_id, meta in STATIONS.items():
+        if args.station and station_id.lower() != args.station.lower():
+            continue
         print(f'\n{"-"*65}')
         print(f'{meta["display"]}')
         print(f'{"-"*65}')
@@ -411,8 +440,10 @@ def main():
         # ── Random Forest ──
         rf_model = train_rf(X_train, y_train, X_test, y_test, station_id, available_targets)
 
-        rf_model_path  = os.path.join(SCRIPT_DIR, f'{station_id}_rf_model.joblib')
-        rf_scaler_path = os.path.join(SCRIPT_DIR, f'{station_id}_rf_scaler.joblib')
+        artifact_dir = os.path.join(SCRIPT_DIR, 'artifacts', 'stations')
+        os.makedirs(artifact_dir, exist_ok=True)
+        rf_model_path  = os.path.join(artifact_dir, f'{station_id}_rf_model.joblib')
+        rf_scaler_path = os.path.join(artifact_dir, f'{station_id}_rf_scaler.joblib')
         joblib.dump(rf_model, rf_model_path)
         joblib.dump(scaler,   rf_scaler_path)
         print(f'  Saved: {rf_model_path}')
@@ -437,8 +468,8 @@ def main():
                 lstm_model = train_lstm(X_seq_train, y_seq_train, X_seq_test, y_seq_test,
                                         station_id, lstm_targets, SEQ_LENGTH, n_lstm_features)
 
-                lstm_model_path  = os.path.join(SCRIPT_DIR, f'{station_id}_lstm_model.h5')
-                lstm_scaler_path = os.path.join(SCRIPT_DIR, f'{station_id}_lstm_scaler.joblib')
+                lstm_model_path  = os.path.join(artifact_dir, f'{station_id}_lstm_model.h5')
+                lstm_scaler_path = os.path.join(artifact_dir, f'{station_id}_lstm_scaler.joblib')
                 lstm_model.save(lstm_model_path)
                 joblib.dump(lstm_scaler, lstm_scaler_path)
                 print(f'  Saved: {lstm_model_path}')
@@ -450,7 +481,7 @@ def main():
 
         # ── Thresholds JSON ──
         thresholds = compute_thresholds(df, station_id)
-        thresh_path = os.path.join(SCRIPT_DIR, f'{station_id}_thresholds.json')
+        thresh_path = os.path.join(artifact_dir, f'{station_id}_thresholds.json')
         with open(thresh_path, 'w') as f:
             json.dump(thresholds, f, indent=2)
         print(f'  Saved: {thresh_path}')

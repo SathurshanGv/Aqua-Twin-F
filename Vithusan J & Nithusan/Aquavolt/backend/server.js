@@ -7,7 +7,7 @@ const { Server } = require('socket.io');
 const cors = require('cors');
 const { syncReading, syncHealth } = require('./syncToAquaTwin');
 const { nextSimReading } = require('./simSensor');
-const { validateReading, validateManualInput, getValidationStats, getSensorHealth } = require('./validateReading');
+const { validateReading, validateManualInput, getValidationStats, getSensorHealth, getBaseline, recordMlVerdict } = require('./validateReading');
 const { startConsumer } = require('./upstashClient');
 
 const app = express();
@@ -53,6 +53,47 @@ function fetchRecentFeeds() {
 // Predicted DO % beyond this bound is physically impossible (or a model fault).
 const DO_PCT_MAX = 130;
 const PYTHON_BIN = process.env.PYTHON_PATH || 'python';
+
+/* ── Gate 10: ML realism check ─────────────────────────────────────
+   After the 9 rule gates accept a reading, spawn realism_checker.py —
+   a per-station RandomForest trained on real pond data + generated
+   fault shapes. Rules catch what we can name; this catches what we
+   can't. score < REJECT → drop; score < FLAG → low_confidence.
+   Missing model / timeout → gate skipped, never blocks the pipeline. */
+const REALISM_ENABLED = process.env.REALISM_ENABLED !== 'false';
+const POND_SPECIES_KEY = process.env.POND_SPECIES_KEY || 'vannamei';
+const REALISM_FLAG_SCORE = parseFloat(process.env.REALISM_FLAG_SCORE || '0.45');
+const REALISM_REJECT_SCORE = parseFloat(process.env.REALISM_REJECT_SCORE || '0.2');
+const REALISM_TIMEOUT_MS = parseInt(process.env.REALISM_TIMEOUT_MS || '3000', 10);
+let realismWarned = false;
+
+function checkRealism(ph, temp, createdAt, speciesKey = POND_SPECIES_KEY, prevOverride = null) {
+    return new Promise((resolve) => {
+        if (!REALISM_ENABLED) return resolve(null);
+        const prev = prevOverride || getBaseline();
+        // No baseline yet → d_ph/d_temp would be 0 → looks like a stuck
+        // sensor to the model. Skip the gate until a baseline exists.
+        if (!prev) return resolve(null);
+        const hour = new Date(createdAt || Date.now()).getHours();
+        const proc = spawn(PYTHON_BIN, [
+            'realism_checker.py',
+            String(ph), String(temp), String(hour),
+            String(prev.ph), String(prev.temp),
+            speciesKey,
+        ]);
+        let out = '';
+        const timer = setTimeout(() => { proc.kill(); resolve(null); }, REALISM_TIMEOUT_MS);
+        proc.stdout.on('data', (d) => { out += d.toString(); });
+        proc.on('error', () => { clearTimeout(timer); resolve(null); });
+        proc.on('close', () => {
+            clearTimeout(timer);
+            try {
+                const r = JSON.parse(out);
+                resolve(Number.isFinite(r.realism_score) ? r.realism_score : null);
+            } catch { resolve(null); }
+        });
+    });
+}
 
 function processReading(temp, ph, recordedAt, dataQuality = 'good', source = 'thingspeak') {
     // Run the Python ML Model
@@ -191,7 +232,11 @@ async function fetchSimReading() {
 function simFallback(realPh, realTemp, reason) {
     fetchSimReading().then((sim) => {
         if (!sim) return;
-        console.log(`[sim-fallback] real{pH:${realPh} temp:${realTemp}°C} ${reason} → sim{pH:${sim.ph} temp:${sim.temp}°C}`);
+        if (realPh !== null) {
+            console.log(`[sim-fallback] real{pH:${realPh} temp:${realTemp}°C} ${reason} → sim{pH:${sim.ph} temp:${sim.temp}°C}`);
+        } else {
+            console.log(`[sim-heartbeat] no incoming data — injecting sim{pH:${sim.ph} temp:${sim.temp}°C}`);
+        }
         // Re-inject through the normal path — validated, counted, synced as a
         // live reading (allowFallback=false prevents recursion if it ever
         // produced a value the validator rejected).
@@ -202,22 +247,35 @@ function simFallback(realPh, realTemp, reason) {
             createdAt: new Date(sim.ts * 1000).toISOString(),
             source: 'upstash',
             allowFallback: false,
+            synthetic: true,
         });
     }).catch(() => {});
 }
+
+// Heartbeat: when the hardware is fully silent (ESP32 off, no ThingSpeak
+// entries), keep the pipeline + app graphs alive with generated readings.
+// Only fires when nothing has arrived for >60s — real readings always win.
+const SIM_HEARTBEAT_MS = Number(process.env.SIM_HEARTBEAT_MS || 30_000);
+let lastIncomingAt = 0;
+setInterval(() => {
+    if (Date.now() - lastIncomingAt > 60_000) {
+        simFallback(null, null, 'heartbeat');
+    }
+}, SIM_HEARTBEAT_MS);
 
 /**
  * Shared ingest path for both ThingSpeak poll + Upstash queue.
  * Validates → predicts → syncs. Rejects dropped + surfaced.
  */
-function handleIncoming({ entryId, ph, temp, createdAt, source, allowFallback = true }) {
+function handleIncoming({ entryId, ph, temp, createdAt, source, allowFallback = true, synthetic = false }) {
+    if (!synthetic) lastIncomingAt = Date.now();
     if (alreadyProcessed(ph, temp, createdAt)) {
         console.log(`[dedup] Skipping duplicate from ${source}: pH=${ph}, temp=${temp}°C`);
         return;
     }
 
     const reading = { entryId, ph, temp, createdAt };
-    const verdict = validateReading(reading);
+    const verdict = validateReading(reading, { synthetic });
 
     if (verdict.status === 'reject') {
         console.warn(`[validate] Rejected (${source}) ${verdict.detail}`);
@@ -244,7 +302,24 @@ function handleIncoming({ entryId, ph, temp, createdAt, source, allowFallback = 
 
     markProcessed(ph, temp, createdAt);
     console.log(`New reading (${source})${entryId ? ` #${entryId}` : ''}: pH=${ph}, temp=${temp}°C (${verdict.quality})`);
-    processReading(temp, ph, createdAt, verdict.quality, source);
+
+    // Gate 10: ML realism score on rule-accepted readings, then predict.
+    checkRealism(ph, temp, createdAt).then((score) => {
+        if (score !== null && score < REALISM_REJECT_SCORE) {
+            console.warn(`[realism] score=${score.toFixed(2)} < ${REALISM_REJECT_SCORE} → rejected (ml_unrealistic)`);
+            recordMlVerdict('reject');
+            io.emit('sensor_rejected', { entryId, reason: 'ml_unrealistic', ph, temp });
+            reportHealthIfChanged();
+            return;
+        }
+        if (score !== null && score < REALISM_FLAG_SCORE) {
+            console.warn(`[realism] score=${score.toFixed(2)} < ${REALISM_FLAG_SCORE} → low_confidence`);
+            recordMlVerdict('flag');
+            processReading(temp, ph, createdAt, 'low_confidence', source);
+            return;
+        }
+        processReading(temp, ph, createdAt, verdict.quality, source);
+    });
 }
 
 // Sensor-health reporting: forward the validator's health verdict to
@@ -326,6 +401,24 @@ app.post('/api/predict-manual', (req, res) => {
             res.status(500).json({ error: "Python process failed" });
         }
     });
+});
+
+// Gate-10 debug: score a hypothetical reading without touching the pipeline.
+// Optional prev_ph/prev_temp override the baseline for standalone testing.
+app.post('/api/realism-check', async (req, res) => {
+    const { ph, temp, speciesKey, prev_ph, prev_temp } = req.body || {};
+    if (ph === undefined || temp === undefined) {
+        return res.status(400).json({ error: 'Missing ph or temp' });
+    }
+    const prevOverride = Number.isFinite(prev_ph) && Number.isFinite(prev_temp)
+        ? { ph: Number(prev_ph), temp: Number(prev_temp) } : null;
+    const score = await checkRealism(Number(ph), Number(temp), new Date().toISOString(), speciesKey || POND_SPECIES_KEY, prevOverride);
+    if (score === null) {
+        return res.json({ realism_score: null, verdict: 'skipped', detail: 'model unavailable or timeout' });
+    }
+    const verdict = score < REALISM_REJECT_SCORE ? 'reject'
+                  : score < REALISM_FLAG_SCORE ? 'flag' : 'accept';
+    res.json({ realism_score: score, verdict });
 });
 
 // Validation observability: counters for accepted/rejected readings by reason.

@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { getAdvisorResponse, getAdvisorResponseWithState } from '../services/geminiService';
+import { getAdvisorResponse, getAdvisorResponseWithState, getScenarioPlanResponse } from '../services/geminiService';
 import { success, error } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/helpers';
 import { PondState, AdvisorResponse, RiskLevel } from '../types';
@@ -83,6 +83,54 @@ export const getAdviceWithState = asyncHandler(async (req: Request, res: Respons
     scenarioContext,
   });
   success(res, response);
+});
+
+export const getScenarioPlan = asyncHandler(async (req: Request, res: Response) => {
+  const { pondState, scenarioResult, adjustments, durationHours, speciesKey } = req.body;
+
+  if (!pondState || !scenarioResult || !adjustments || !durationHours) {
+    error(res, 'pondState, scenarioResult, adjustments, and durationHours are required', 400);
+    return;
+  }
+
+  const state: PondState = {
+    ...pondState,
+    timestamp: new Date(pondState.timestamp || Date.now()),
+  };
+
+  const hasRealGeminiKey = !!env.GEMINI_API_KEY
+    && env.GEMINI_API_KEY !== 'your-gemini-api-key'
+    && env.GEMINI_API_KEY !== 'your_gemini_api_key';
+
+  if (hasRealGeminiKey) {
+    try {
+      const response = await getScenarioPlanResponse({
+        pondState: state,
+        scenarioResult,
+        adjustments,
+        durationHours,
+        speciesKey,
+      });
+      success(res, response);
+      return;
+    } catch (err) {
+      logger.warn('Gemini scenario-plan call failed, using fallback plan', err);
+    }
+  }
+
+  // Fallback plan — no API key or Gemini unreachable
+  const riskLevel = (scenarioResult.riskLevel as RiskLevel) ?? 'medium';
+  const fallback: AdvisorResponse = {
+    advice: `[Offline plan] Scenario "${adjustments}" over ${durationHours}h predicts ${riskLevel} risk.\n` +
+      `- Monitor pH, temperature and DO every 2-4 hours during the window.\n` +
+      `- Keep aeration running if DO trend declines.\n` +
+      `- Re-run the scenario after applying the change and compare.\n` +
+      `- Consult the AI advisor for a detailed plan when connected.`,
+    riskLevel,
+    actionItems: getMockActions(riskLevel),
+    confidence: 0.6,
+  };
+  success(res, fallback);
 });
 
 function getMockActions(riskLevel: RiskLevel): string[] {

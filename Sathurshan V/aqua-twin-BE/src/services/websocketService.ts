@@ -89,6 +89,12 @@ export function emitSensorHealth(farmId: string, health: Record<string, unknown>
   logger.debug(`Emitted sensor:health (${health.status}) to farm:${farmId}`);
 }
 
+export function emitReadinessUpdate(farmId: string, readiness: Record<string, unknown>): void {
+  if (!io) return;
+  io.to(`farm:${farmId}`).emit('readiness:update', readiness);
+  logger.debug(`Emitted readiness:update (${readiness.score}) to farm:${farmId}`);
+}
+
 export function emitFarmAlert(farmId: string, alert: { pondId: string; riskLevel: string; params: Record<string, number> }): void {
   if (!io) return;
   io.to(`farm:${farmId}`).emit('farm:alert', alert);

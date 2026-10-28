@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { TabNavigator } from './TabNavigator';
 import { AuthScreen } from '../screens/AuthScreen';
 import { PredictionResultScreen } from '../screens/PredictionResultScreen';
+import { SimulationLabScreen } from '../screens/SimulationLabScreen';
 import type { ScenarioResult } from '../types';
 import { useAuthStore } from '../store/useAuthStore';
 import { useAuthListener } from '../hooks/useAuthListener';
@@ -15,6 +16,7 @@ export type RootStackParamList = {
     result: ScenarioResult;
     stationLabel?: string;
   };
+  SimulationLab: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -34,6 +36,11 @@ export const AppNavigator: React.FC = () => {
               name="PredictionResult"
               component={PredictionResultScreen}
               options={{ animation: 'slide_from_bottom', headerShown: false }}
+            />
+            <Stack.Screen
+              name="SimulationLab"
+              component={SimulationLabScreen}
+              options={{ animation: 'slide_from_right', headerShown: false }}
             />
           </>
         ) : (

@@ -1,6 +1,7 @@
 import React from 'react';
-import { TouchableOpacity, Text, ActivityIndicator } from 'react-native';
-import { Colors } from '../../constants/colors';
+import { TouchableOpacity, Text, ActivityIndicator, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Colors } from '../../constants/theme';
 
 interface ButtonProps {
   title: string;
@@ -10,6 +11,12 @@ interface ButtonProps {
   loading?: boolean;
 }
 
+const GRADIENTS: Record<string, [string, string]> = {
+  primary: ['#0EA5E9', '#0284C7'],
+  secondary: ['#34D399', '#059669'],
+  danger: ['#F87171', '#DC2626'],
+};
+
 export const Button: React.FC<ButtonProps> = ({
   title,
   onPress,
@@ -17,33 +24,54 @@ export const Button: React.FC<ButtonProps> = ({
   disabled = false,
   loading = false,
 }) => {
-  const bgColors = {
-    primary: Colors.primary,
-    secondary: Colors.secondary,
-    danger: Colors.danger,
-  };
+  const body = loading ? (
+    <ActivityIndicator color={Colors.white} />
+  ) : (
+    <Text style={{ color: Colors.textInverse, fontSize: 15, fontWeight: '700', letterSpacing: 0.3 }}>
+      {title}
+    </Text>
+  );
 
   return (
     <TouchableOpacity
       onPress={onPress}
       disabled={disabled || loading}
-      activeOpacity={0.8}
-      style={{
-        backgroundColor: disabled ? Colors.gray[300] : bgColors[variant],
-        paddingVertical: 14,
-        paddingHorizontal: 24,
-        borderRadius: 12,
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: disabled ? 0.6 : 1,
-      }}
+      activeOpacity={0.85}
+      style={{ opacity: disabled ? 0.6 : 1 }}
     >
-      {loading ? (
-        <ActivityIndicator color={Colors.white} />
+      {disabled ? (
+        <View
+          style={{
+            backgroundColor: Colors.gray200,
+            paddingVertical: 14,
+            paddingHorizontal: 24,
+            borderRadius: 14,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {body}
+        </View>
       ) : (
-        <Text style={{ color: Colors.white, fontSize: 16, fontWeight: '600' }}>
-          {title}
-        </Text>
+        <LinearGradient
+          colors={GRADIENTS[variant]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            paddingVertical: 14,
+            paddingHorizontal: 24,
+            borderRadius: 14,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: 'rgba(2, 132, 199, 0.4)',
+            shadowOffset: { width: 0, height: 6 },
+            shadowOpacity: 1,
+            shadowRadius: 14,
+            elevation: 6,
+          }}
+        >
+          {body}
+        </LinearGradient>
       )}
     </TouchableOpacity>
   );

@@ -1,0 +1,118 @@
+/* DATA DESCRIPTION:
+Citation:	Thangal, Said Hamid; Muralisankar, T; Anandhan, Krishnan; Gayathri, Velusamy; Yogeshwaran, Arumugam (2024): Seawater carbonate chemistry and survival, feed intake, growth, molting, tissue biochemical constituents, minerals, chitin, and alkaline phosphatase in mud crab Scylla serrata instars [dataset]. PANGAEA, https://doi.org/10.1594/PANGAEA.971247
+Abstract:	The present investigation evaluated the effect of seawater acidification on the edible marine mud crab Scylla serrata instars. The experimental setup was designed using a multi-cell cage based system assembled with 20 pre holed PVC pipes containing 20 individual crabs to avoid cannibalism. The crab instars were exposed to CO2 driven acidified seawater at pH 7.8 (IPCC forecast pH at the end of the 21st century), 7.6, 7.4, 7.2, and 7.0 for 60 days. The crabs reared in seawater without acidification at pH 8.2 served as control. 
+	This dataset is included in the OA-ICC data compilation maintained in the framework of the IAEA Ocean Acidification International Coordination Centre (see https://oa-icc.ipsl.fr). Original data were provided by the author of the related paper (see Related to) to the OA-ICC data curator. In order to allow full comparability with other ocean acidification data sets, the R package seacarb (Gattuso et al, 2024) was used to compute a complete and consistent set of carbonate system variables, as described by Nisumaa et al. (2010). In this dataset the original values were archived in addition with the recalculated parameters (see related PI). The date of carbonate chemistry calculation by seacarb is 2024-07-15.
+Keyword(s):	Animalia; Arthropoda; Behaviour; Benthic animals; Benthos; Biomass/Abundance/Elemental composition; Containers and aquaria (20-1000 L or < 1 m**2); Growth/Morphology; Laboratory experiment; Laboratory strains; Mortality/Survival; Not applicable; Ocean acidification; Other metabolic rates; Scylla serrata; Single species
+Related to:	Thangal, Said Hamid; Muralisankar, T; Anandhan, Krishnan; Gayathri, Velusamy; Yogeshwaran, Arumugam (2022): Effect of CO2 driven ocean acidification on the mud crab Scylla serrata instars. Environmental Pollution, 312, 119995, https://doi.org/10.1016/j.envpol.2022.119995
+References:	Nisumaa, Anne-Marin; Pesant, Stephane; Bellerby, Richard G J; Delille, Bruno; Middelburg, Jack J; Orr, James C; Riebesell, Ulf; Tyrrell, Toby; Wolf-Gladrow, Dieter A; Gattuso, Jean-Pierre (2010): EPOCA/EUR-OCEANS data compilation on the biological and biogeochemical responses to ocean acidification. Earth System Science Data, 2(2), 167-175, https://doi.org/10.5194/essd-2-167-2010
+Related code / software:	Gattuso, Jean-Pierre; Epitalon, Jean-Marie; Lavigne, Héloïse; Orr, James; Gentili, Bernard; Hagens, Mathilde; Hofmann, Andreas; Mueller, Jens-Daniel; Proye, Aurélien; Rae, James; Soetaert, Karline (2024): seacarb: seawater carbonate chemistry with R. R package version 3.3.3. https://cran.r-project.org/web/packages/seacarb/index.html
+Project(s):	Ocean Acidification International Coordination Centre (OA-ICC) (URI: https://www.iaea.org/services/oa-icc/science-and-collaboration/data-access-and-management)
+Parameter(s):	Type of study (Study type) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Species, unique identification (Species UID) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Species, unique identification (URI) (Species UID (URI)) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Species, unique identification (Semantic URI) (Species UID (Semantic URI)) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Treatment: pH (T:pH) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Survival [%] (Survival) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Survival rate, standard deviation [±] (Survival rate std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Length [cm] (l) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * COMMENT: Initial
+	Length, standard deviation [±] (l std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * COMMENT: Initial
+	Length [cm] (l) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * COMMENT: Final
+	Length, standard deviation [±] (l std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * COMMENT: Final
+	Length [cm] (l) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * COMMENT: Gain
+	Length, standard deviation [±] (l std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * COMMENT: Gain
+	Mass [g] (Mass) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * COMMENT: Initial
+	Mass, standard deviation [±] (Mass std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * COMMENT: Initial
+	Mass [g] (Mass) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * COMMENT: Final
+	Mass, standard deviation [±] (Mass std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * COMMENT: Final
+	Mass [g] (Mass) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * COMMENT: Gain
+	Mass, standard deviation [±] (Mass std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * COMMENT: Gain
+	Molt per day [#/day] (Molt/day) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Molt per day, standard deviation [±] (Molt/day std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Feed intake [g/day] (Feed intake) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Feed intake, standard deviation [±] (Feed intake std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Specific growth rate [%/day] (SGR) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Specific growth rate, standard deviation [±] (SGR std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Feed conversion ratio (FCR) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Feed conversion ratio, standard deviation [±] (FCR std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Proteins, in tissue [mg/g] (PTR) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Proteins, standard deviation [±] (Protein std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Carbohydrates, total [µg/g] (CHO tot) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Carbohydrates, total, standard deviation [±] (CHO tot std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Amino acids [mg/g] (AA) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Amino acids, standard deviation [±] (AA std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Lipids [μg/g] (Lipids) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Lipids, standard deviation [±] (Lipids std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Moisture [%] (Moisture) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Moisture, standard deviation [±] (Moisture std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Ash [%] (Ash) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Ash, standard deviation [±] (Ash std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Chitin [g/kg] (Chitin) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Chitin, standard deviation [±] (Chitin std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Sodium [mg/kg] (Na) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Sodium, standard deviation [±] (Na std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Potassium [mg/kg] (K) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Potassium, standard deviation [±] (K std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Calcium [mg/kg] (Ca) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Calcium, standard deviation [±] (Ca std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Superoxide dismutase activity, unit per protein mass [U/mg] (SOD/prot) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Superoxide dismutase activity, standard deviation [±] (SOD std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Catalase activity, per protein mass [µmol/min/mg] (CAT/prot) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Catalase activity, standard deviation [±] (CAT std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Lipid peroxidation activity, per protein mass [nmol/mg] (LPO/prot) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Lipid peroxidation, standard deviation [±] (LPO std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Glutamic oxaloacetate transaminase activity [U/ml] (GOT act) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Glutamic oxaloacetate transaminase activity, standard deviation [±] (GOT act std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Glutamic pyruvate transaminase activity [U/ml] (GPT act) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Glutamic pyruvate transaminase activity, standard deviation [±] (GPT act std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Alkaline phosphatase [relative units] (ALKP) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * COMMENT: KA units
+	Alkaline phosphatase activity, standard deviation [±] (ALKP A std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * COMMENT: KA units
+	pH, total scale (pHT) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * METHOD/DEVICE: Potentiometric * COMMENT: total scale
+	pH, standard deviation [±] (pH std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * METHOD/DEVICE: Potentiometric * COMMENT: total scale
+	Salinity (Sal) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Salinity, standard deviation [±] (Sal std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Temperature, water [°C] (Temp) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Temperature, water, standard deviation [±] (Temp std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Alkalinity, total [µmol/kg] (AT) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Alkalinity, total, standard deviation [±] (AT std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Oxygen, dissolved [mg/l] (DO) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Oxygen, dissolved, standard deviation [±] (DO std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in)
+	Carbon, inorganic, dissolved [µmol/kg] (DIC) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * METHOD/DEVICE: Calculated using CO2calc
+	Carbon, inorganic, dissolved, standard deviation [±] (DIC std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * METHOD/DEVICE: Calculated using CO2calc
+	Partial pressure of carbon dioxide (water) at sea surface temperature (wet air) [µatm] (pCO2water_SST_wet) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * METHOD/DEVICE: Calculated using CO2calc
+	Partial pressure of carbon dioxide, standard deviation [±] (pCO2 std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * METHOD/DEVICE: Calculated using CO2calc
+	Bicarbonate ion [µmol/kg] ([HCO3]-) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * METHOD/DEVICE: Calculated using CO2calc
+	Bicarbonate ion, standard deviation [±] ([HCO3]- std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * METHOD/DEVICE: Calculated using CO2calc
+	Carbonate ion [µmol/kg] ([CO3]2-) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * METHOD/DEVICE: Calculated using CO2calc
+	Carbonate ion, standard deviation [±] ([CO3]2- std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * METHOD/DEVICE: Calculated using CO2calc
+	Calcite saturation state (Omega Cal) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * METHOD/DEVICE: Calculated using CO2calc
+	Calcite saturation state, standard deviation [±] (Omega Cal std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * METHOD/DEVICE: Calculated using CO2calc
+	Aragonite saturation state (Omega Arg) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * METHOD/DEVICE: Calculated using CO2calc
+	Aragonite saturation state, standard deviation [±] (Omega Arg std dev) * PI: Muralisankar, T (tsmuralisankar@buc.ac.in) * METHOD/DEVICE: Calculated using CO2calc
+	Carbonate system computation flag (CSC flag) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Nisumaa et al. (2010) (URI: https://doi.org/10.5194/essd-2-167-2010)
+	Carbon dioxide [µmol/kg] (CO2) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Nisumaa et al. (2010) (URI: https://doi.org/10.5194/essd-2-167-2010)
+	Carbon dioxide, standard deviation [±] (CO2 std dev) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Orr et al. (2018) (URI: https://www.sciencedirect.com/science/article/pii/S030442031830149X?via%3Dihub)
+	Fugacity of carbon dioxide (water) at sea surface temperature (wet air) [µatm] (fCO2water_SST_wet) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Nisumaa et al. (2010) (URI: https://doi.org/10.5194/essd-2-167-2010)
+	Fugacity of carbon dioxide in seawater, standard deviation [±] (fCO2 std dev) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Orr et al. (2018) (URI: https://www.sciencedirect.com/science/article/pii/S030442031830149X?via%3Dihub)
+	Partial pressure of carbon dioxide (water) at sea surface temperature (wet air) [µatm] (pCO2water_SST_wet) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Nisumaa et al. (2010) (URI: https://doi.org/10.5194/essd-2-167-2010)
+	Partial pressure of carbon dioxide, standard deviation [±] (pCO2 std dev) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Orr et al. (2018) (URI: https://www.sciencedirect.com/science/article/pii/S030442031830149X?via%3Dihub)
+	Bicarbonate ion [µmol/kg] ([HCO3]-) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Nisumaa et al. (2010) (URI: https://doi.org/10.5194/essd-2-167-2010)
+	Bicarbonate ion, standard deviation [±] ([HCO3]- std dev) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Orr et al. (2018) (URI: https://www.sciencedirect.com/science/article/pii/S030442031830149X?via%3Dihub)
+	Carbonate ion [µmol/kg] ([CO3]2-) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Nisumaa et al. (2010) (URI: https://doi.org/10.5194/essd-2-167-2010)
+	Carbonate ion, standard deviation [±] ([CO3]2- std dev) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Orr et al. (2018) (URI: https://www.sciencedirect.com/science/article/pii/S030442031830149X?via%3Dihub)
+	Carbon, inorganic, dissolved [µmol/kg] (DIC) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Nisumaa et al. (2010) (URI: https://doi.org/10.5194/essd-2-167-2010)
+	Carbon, inorganic, dissolved, standard deviation [±] (DIC std dev) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Orr et al. (2018) (URI: https://www.sciencedirect.com/science/article/pii/S030442031830149X?via%3Dihub)
+	Aragonite saturation state (Omega Arg) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Nisumaa et al. (2010) (URI: https://doi.org/10.5194/essd-2-167-2010)
+	Aragonite saturation state, standard deviation [±] (Omega Arg std dev) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Orr et al. (2018) (URI: https://www.sciencedirect.com/science/article/pii/S030442031830149X?via%3Dihub)
+	Calcite saturation state (Omega Cal) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Nisumaa et al. (2010) (URI: https://doi.org/10.5194/essd-2-167-2010)
+	Calcite saturation state, standard deviation [±] (Omega Cal std dev) * PI: Yang, Yan (https://orcid.org/0000-0003-4900-5606, yangyan@xmu.edu.cn, http://mel.xmu.edu.cn/en/) * METHOD/DEVICE: Calculated using seacarb after Orr et al. (2018) (URI: https://www.sciencedirect.com/science/article/pii/S030442031830149X?via%3Dihub)
+License:	Creative Commons Attribution 4.0 International (CC-BY-4.0) (URI: https://creativecommons.org/licenses/by/4.0/)
+Status:	Curation Level: Enhanced curation (URI: https://wiki.pangaea.de/wiki/Curation_levels)
+Size:	576 data points
+*/
+Study type	Species UID	Species UID (URI)	Species UID (Semantic URI)	T:pH	Survival [%]	Survival rate std dev [±]	l [cm] (Initial)	l std dev [±] (Initial)	l [cm] (Final)	l std dev [±] (Final)	l [cm] (Gain)	l std dev [±] (Gain)	Mass [g] (Initial)	Mass std dev [±] (Initial)	Mass [g] (Final)	Mass std dev [±] (Final)	Mass [g] (Gain)	Mass std dev [±] (Gain)	Molt/day [#/day]	Molt/day std dev [±]	Feed intake [g/day]	Feed intake std dev [±]	SGR [%/day]	SGR std dev [±]	FCR	FCR std dev [±]	PTR [mg/g]	Protein std dev [±]	CHO tot [µg/g]	CHO tot std dev [±]	AA [mg/g]	AA std dev [±]	Lipids [μg/g]	Lipids std dev [±]	Moisture [%]	Moisture std dev [±]	Ash [%]	Ash std dev [±]	Chitin [g/kg]	Chitin std dev [±]	Na [mg/kg]	Na std dev [±]	K [mg/kg]	K std dev [±]	Ca [mg/kg]	Ca std dev [±]	SOD/prot [U/mg]	SOD std dev [±]	CAT/prot [µmol/min/mg]	CAT std dev [±]	LPO/prot [nmol/mg]	LPO std dev [±]	GOT act [U/ml]	GOT act std dev [±]	GPT act [U/ml]	GPT act std dev [±]	ALKP [relative units] (KA units)	ALKP A std dev [±] (KA units)	pHT (total scale, Potentiometric)	pH std dev [±] (total scale, Potentiometric)	Sal	Sal std dev [±]	Temp [°C]	Temp std dev [±]	AT [µmol/kg]	AT std dev [±]	DO [mg/l]	DO std dev [±]	DIC [µmol/kg] (Calculated using CO2calc)	DIC std dev [±] (Calculated using CO2calc)	pCO2water_SST_wet [µatm] (Calculated using CO2calc)	pCO2 std dev [±] (Calculated using CO2calc)	[HCO3]- [µmol/kg] (Calculated using CO2calc)	[HCO3]- std dev [±] (Calculated using CO2calc)	[CO3]2- [µmol/kg] (Calculated using CO2calc)	[CO3]2- std dev [±] (Calculated using CO2calc)	Omega Cal (Calculated using CO2calc)	Omega Cal std dev [±] (Calculated using CO2calc)	Omega Arg (Calculated using CO2calc)	Omega Arg std dev [±] (Calculated using CO2calc)	CSC flag (Calculated using seacarb afte...)	CO2 [µmol/kg] (Calculated using seacarb afte...)	CO2 std dev [±] (Calculated using seacarb afte...)	fCO2water_SST_wet [µatm] (Calculated using seacarb afte...)	fCO2 std dev [±] (Calculated using seacarb afte...)	pCO2water_SST_wet [µatm] (Calculated using seacarb afte...)	pCO2 std dev [±] (Calculated using seacarb afte...)	[HCO3]- [µmol/kg] (Calculated using seacarb afte...)	[HCO3]- std dev [±] (Calculated using seacarb afte...)	[CO3]2- [µmol/kg] (Calculated using seacarb afte...)	[CO3]2- std dev [±] (Calculated using seacarb afte...)	DIC [µmol/kg] (Calculated using seacarb afte...)	DIC std dev [±] (Calculated using seacarb afte...)	Omega Arg (Calculated using seacarb afte...)	Omega Arg std dev [±] (Calculated using seacarb afte...)	Omega Cal (Calculated using seacarb afte...)	Omega Cal std dev [±] (Calculated using seacarb afte...)
+laboratory	Scylla serrata	https://www.marinespecies.org/aphia.php?p=taxdetails&id=208814	urn:lsid:marinespecies.org:taxname:208814	8.2	100	0.0	0.60	0.05	3.0	0.3	2.4	0.4	0.1	0.01	4.0	1.3	4.0	1.3	1.5	1.4	0.2	0.10	2.7	0.10	0.04	0.01	228.01	6.81	85000	10000	204	14	24000	600	65	1.0	8.7	1.2	0.90	0.01	185	4.3	28.0	0.2	51.0	0.3	5.59	0.28	0.54	0.01	2.48	0.23	28.75	0.67	21.30	0.75	1.9500	0.0500	8.2	0.05	34	0.8	26	1.1	1861	38	6.5	0.10	1503	14	197	29	1266	45	231	32	5.6	0.7	3.70	0.5	8	5.65	0.89	202.97	31.26	203.61	31.36	1287.01	57.58	223.60	20.24	1516.25	45.82	3.59	0.37	5.44	0.56
+laboratory	Scylla serrata	https://www.marinespecies.org/aphia.php?p=taxdetails&id=208814	urn:lsid:marinespecies.org:taxname:208814	7.8	100	0.0	0.60	0.10	2.6	0.3	2.0	0.3	0.1	0.00	2.7	0.9	2.7	0.9	1.4	2.0	0.1	0.10	2.6	0.10	0.04	0.01	171.38	9.32	54000	6300	180	13	24000	600	67	1.5	3.7	1.2	0.90	0.01	168	0.2	25.0	0.2	31.0	0.3	7.97	0.31	0.73	0.02	4.03	0.22	30.71	0.92	26.82	1.59	1.2200	0.0300	7.8	0.05	34	0.7	26	1.1	1789	52	6.0	0.40	1632	20	588	64	1507	4	110	21	2.6	0.5	1.70	0.3	8	16.75	2.34	601.62	82.55	603.52	82.81	1518.70	53.99	105.04	11.76	1640.49	53.15	1.69	0.21	2.55	0.31
+laboratory	Scylla serrata	https://www.marinespecies.org/aphia.php?p=taxdetails&id=208814	urn:lsid:marinespecies.org:taxname:208814	7.6	93	2.9	0.60	0.02	2.4	0.1	1.8	0.1	0.1	0.01	2.0	0.2	2.2	0.2	1.3	1.5	0.1	0.10	2.5	0.04	0.04	0.02	156.22	14.80	43000	8000	167	10	24000	500	69	0.5	3.7	0.6	0.93	0.01	159	0.7	23.0	0.4	27.0	0.2	8.85	0.29	0.83	0.01	4.77	0.08	35.11	0.65	27.00	0.39	1.2100	0.0200	7.6	0.05	34	0.8	26	1.1	1756	50	5.5	0.20	1670	28	971	97	1571	18	73	13	1.7	0.3	1.00	0.2	8	27.58	3.69	990.96	130.21	994.09	130.62	1578.36	50.14	68.88	8.11	1674.82	51.25	1.11	0.14	1.68	0.21
+laboratory	Scylla serrata	https://www.marinespecies.org/aphia.php?p=taxdetails&id=208814	urn:lsid:marinespecies.org:taxname:208814	7.4	88	2.9	0.63	0.05	2.1	0.1	1.5	0.1	0.1	0.01	1.8	0.4	1.7	0.4	1.3	1.5	0.1	0.10	2.4	0.10	0.05	0.02	144.47	15.96	38400	2600	164	7	23000	1200	71	0.5	3.0	0.6	0.90	0.01	98	0.5	22.5	0.4	21.0	0.5	9.81	0.37	0.92	0.03	5.23	0.11	37.32	0.07	27.67	1.14	0.8900	0.2100	7.4	0.02	34	0.9	26	1.1	1756	50	5.4	0.15	1720	33	1522	108	1630	29	49	8	1.0	0.2	0.80	0.1	8	45.41	2.91	1631.64	97.69	1636.81	97.99	1639.74	47.94	45.15	3.25	1730.31	50.45	0.72	0.06	1.10	0.09
+laboratory	Scylla serrata	https://www.marinespecies.org/aphia.php?p=taxdetails&id=208814	urn:lsid:marinespecies.org:taxname:208814	7.2	75	5.0	0.63	0.11	2.0	0.1	1.3	0.2	0.1	0.01	1.2	0.3	1.2	0.3	1.2	1.5	0.1	0.10	2.2	0.10	0.06	0.03	114.47	8.10	35000	1100	149	17	22000	600	73	0.5	3.0	0.6	0.90	0.01	84	0.2	22.0	1.0	20.5	0.3	12.57	0.32	1.18	0.03	6.74	0.24	37.49	0.18	28.22	3.77	0.3100	0.0300	7.2	0.03	34	0.9	26	1.1	1756	50	5.2	0.10	1774	32	2480	227	1674	34	32	6	0.8	0.1	0.50	0.1	8	73.79	6.10	2650.93	211.41	2659.33	212.07	1680.93	48.70	29.20	2.58	1783.92	52.10	0.47	0.05	0.71	0.07
+laboratory	Scylla serrata	https://www.marinespecies.org/aphia.php?p=taxdetails&id=208814	urn:lsid:marinespecies.org:taxname:208814	7.0	70	5.0	0.64	0.06	1.8	0.2	1.2	0.3	0.1	0.01	1.0	0.3	1.0	0.3	1.2	1.4	0.1	0.04	2.1	0.20	0.07	0.03	101.88	4.09	33000	2600	130	27	21000	400	75	1.0	2.3	0.6	0.90	0.01	78	0.5	17.0	0.4	20.0	0.6	14.99	0.38	1.46	0.02	7.69	0.29	41.42	2.11	32.31	2.93	0.2200	0.0200	7.1	0.06	34	0.9	26	1.1	1756	50	4.9	0.10	1825	28	3731	421	1699	38	22	5	0.5	0.1	0.34	0.8	8	93.72	13.91	3367.05	494.76	3377.74	496.34	1695.90	49.40	23.40	3.41	1813.02	55.29	0.38	0.06	0.57	0.09

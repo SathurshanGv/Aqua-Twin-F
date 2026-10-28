@@ -142,11 +142,16 @@ function getSensorHealth() {
 
 /**
  * Validates a parsed ThingSpeak feed entry.
- * @param {{entryId: number, ph: number, temp: number, createdAt: string}} reading
+ * @param {{entryId: number, ph, temp, createdAt: string}} reading
+ * @param {{synthetic?: boolean}} [opts] synthetic = sim-fallback reading —
+ *        spike/stuck checks are meaningless for generated data (a range change
+ *        or restart would deadlock against the stale real baseline), so they
+ *        are skipped. Range/fault/freshness checks still apply.
  * @returns {{status: 'accept'|'flag'|'reject', ok: boolean, quality: string,
  *            reason?: string, detail?: string, notice?: string}}
  */
-function validateReading({ entryId, ph, temp, createdAt }) {
+function validateReading({ entryId, ph, temp, createdAt }, opts = {}) {
+    const synthetic = !!opts.synthetic;
     stats.received += 1;
     lastReading = { ph, temp };
     const label = `#${entryId}`;
@@ -194,7 +199,7 @@ function validateReading({ entryId, ph, temp, createdAt }) {
     //    the baseline instead of deadlocking on a stale reference.
     let dPh = 0;
     let dTemp = 0;
-    if (baseline.length > 0) {
+    if (!synthetic && baseline.length > 0) {
         const medPh = median(baseline.map((r) => r.ph));
         const medTemp = median(baseline.map((r) => r.temp));
         dPh = Math.abs(ph - medPh);
@@ -216,7 +221,7 @@ function validateReading({ entryId, ph, temp, createdAt }) {
     }
 
     // 6. Stuck sensor: identical ph+temp for STUCK_LIMIT consecutive entries.
-    if (lastIdentical && lastIdentical.ph === ph && lastIdentical.temp === temp
+    if (!synthetic && lastIdentical && lastIdentical.ph === ph && lastIdentical.temp === temp
         && lastIdentical.count + 1 >= STUCK_LIMIT) {
         return reject('stuck_sensor', `${label}: ph+temp unchanged for ${lastIdentical.count + 1} consecutive entries`);
     }
@@ -291,10 +296,37 @@ function resetValidationState() {
     stats.byReason = {};
 }
 
+/**
+ * Previous accepted reading — the prev_ph/prev_temp the ML gate needs.
+ * Returns index length-2 because the current reading is already the
+ * last baseline entry when the gate runs (pushed on accept).
+ */
+function getBaseline() {
+    return baseline.length > 1 ? { ...baseline[baseline.length - 2] } : null;
+}
+
+/**
+ * Records a gate-10 (ML realism) verdict into stats + the health FSM.
+ * outcome: 'flag' (downgrade to low_confidence) or 'reject' (drop).
+ */
+function recordMlVerdict(outcome) {
+    stats.byReason['ml_unrealistic'] = (stats.byReason['ml_unrealistic'] || 0) + 1;
+    lastReason = 'ml_unrealistic';
+    if (outcome === 'reject') {
+        consecutiveRejects += 1;
+        trackVerdict('reject');
+        return { status: 'reject', ok: false, quality: 'bad', reason: 'ml_unrealistic' };
+    }
+    trackVerdict('flag');
+    return { status: 'flag', ok: true, quality: 'low_confidence', reason: 'ml_unrealistic' };
+}
+
 module.exports = {
     validateReading,
     validateManualInput,
     getValidationStats,
     getSensorHealth,
     resetValidationState,
+    getBaseline,
+    recordMlVerdict,
 };

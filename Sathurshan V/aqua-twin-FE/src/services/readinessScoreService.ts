@@ -16,6 +16,15 @@ export interface FarmReadiness {
     temperatureRisk: string;
     overall: string;
   };
+  components?: {
+    waterQuality: number;
+    sensorHealth: number;
+    connectivity: number;
+    configuration: number;
+    stability: number;
+  };
+  checklist?: { id: string; label: string; passed: boolean; detail?: string }[];
+  speciesKey?: string;
   calculatedAt: string;
 }
 

@@ -59,12 +59,13 @@ const styles = StyleSheet.create({
   valueRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    marginTop: Spacing.sm,
+    marginTop: 10,
   },
   value: {
-    fontSize: Typography.xxxl,
+    fontSize: Typography.huge,
     fontWeight: Typography.extrabold,
     color: Colors.textPrimary,
+    letterSpacing: -0.5,
   },
   unit: {
     fontSize: Typography.sm,
@@ -82,8 +83,8 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   riskBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
     borderRadius: BorderRadius.full,
   },
   riskBadgeLow: { backgroundColor: Colors.successLight },
@@ -99,8 +100,8 @@ const styles = StyleSheet.create({
   riskTextHigh: { color: '#C2410C' },
   riskTextCritical: { color: Colors.errorDark },
   bar: {
-    marginTop: 12,
-    height: 4,
+    marginTop: 10,
+    height: 5,
     borderRadius: BorderRadius.full,
     overflow: 'hidden',
     backgroundColor: Colors.gray100,

@@ -18,7 +18,7 @@ from datetime import datetime
 # CONFIG
 # ---------------------------------------------------------------------------
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATASET_DIR = os.path.join(BASE_DIR, '..', 'Dataset')
+DATASET_DIR = os.path.join(BASE_DIR, '..', '..', 'Dataset')
 OUTPUT_DIR = os.path.join(BASE_DIR, 'data')
 
 IOT_POND_GLOB = os.path.join(DATASET_DIR, 'Sensor Based Aquaponics Fish Pond Datasets', 'IoTPond*.csv')

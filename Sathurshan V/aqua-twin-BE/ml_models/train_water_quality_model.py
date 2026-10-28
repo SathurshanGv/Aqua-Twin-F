@@ -23,8 +23,8 @@ import joblib
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(SCRIPT_DIR, '..', 'data', 'training_sample_10k.csv')
-MODEL_PATH = os.path.join(SCRIPT_DIR, 'water_quality_model.joblib')
-SCALER_PATH = os.path.join(SCRIPT_DIR, 'water_quality_scaler.joblib')
+MODEL_PATH = os.path.join(SCRIPT_DIR, 'artifacts', 'water_quality', 'water_quality_model.joblib')
+SCALER_PATH = os.path.join(SCRIPT_DIR, 'artifacts', 'water_quality', 'water_quality_scaler.joblib')
 
 def main():
     print("Loading training data...")
