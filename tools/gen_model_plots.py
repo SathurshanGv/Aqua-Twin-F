@@ -45,12 +45,11 @@ def gate10_confusion():
     data = {
         "Station 1 · Murrel":      np.array([[6540, 305], [321, 6525]]),
         "Station 2 · Catla":       np.array([[6852, 332], [300, 6885]]),
-        "Station 3 · Composite":   np.array([[9101, 127], [358, 8870]]),
         "Station 4 · Mud crab":    np.array([[4331,  50], [ 94, 4287]]),
     }
-    fig, axes = plt.subplots(2, 2, figsize=(11, 9.5))
+    fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.6))
     fig.suptitle("Gate 10 Realism Check — Confusion Matrices (held-out 20%)",
-                 fontsize=15, fontweight="bold", color=NAVY, y=0.98)
+                 fontsize=14, fontweight="bold", color=NAVY, y=1.0)
     for ax, (title, cm) in zip(axes.flat, data.items()):
         im = ax.imshow(cm, cmap="Blues")
         ax.set_title(title, fontsize=12, fontweight="bold", color=TEAL)
@@ -64,19 +63,19 @@ def gate10_confusion():
                         fontsize=13, fontweight="bold",
                         color="white" if cm[i, j] > mx * 0.55 else NAVY)
         fig.colorbar(im, ax=ax, fraction=0.046)
-    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    plt.tight_layout(rect=[0, 0, 1, 0.94])
     p = os.path.join(OUT, "gate10_confusion.png")
     plt.savefig(p, dpi=150); plt.close(); print("saved", p)
 
 
 # ── 2 · Gate 10 metric bars ─────────────────────────────────────
 def gate10_metrics():
-    stations = ["st1 Murrel", "st2 Catla", "st3 Composite", "st4 Mud crab"]
-    acc  = [0.954, 0.956, 0.974, 0.984]
-    prec = [0.95, 0.96, 0.96, 0.98]
-    rec  = [0.96, 0.95, 0.99, 0.99]
-    f1   = [0.95, 0.96, 0.97, 0.98]
-    x = np.arange(4); w = 0.2
+    stations = ["st1 Murrel", "st2 Catla", "st4 Mud crab"]
+    acc  = [0.954, 0.956, 0.984]
+    prec = [0.95, 0.96, 0.98]
+    rec  = [0.96, 0.95, 0.99]
+    f1   = [0.95, 0.96, 0.98]
+    x = np.arange(3); w = 0.2
     fig, ax = plt.subplots(figsize=(10, 5.2))
     for i, (vals, lab, col) in enumerate([
         (acc, "Accuracy", TEAL), (prec, "Precision", GREEN),
@@ -103,16 +102,15 @@ def gate10_features():
     imp = np.array([
         [0.33, 0.28, 0.18, 0.17, 0.03],   # st1
         [0.33, 0.27, 0.21, 0.17, 0.02],   # st2
-        [0.25, 0.32, 0.21, 0.20, 0.02],   # st3
         [0.31, 0.44, 0.12, 0.13, 0.01],   # st4
     ])
-    fig, ax = plt.subplots(figsize=(8.5, 4.5))
+    fig, ax = plt.subplots(figsize=(8.5, 3.6))
     im = ax.imshow(imp, cmap="YlGnBu", aspect="auto")
     ax.set_xticks(range(5)); ax.set_xticklabels(feats, fontsize=11)
-    ax.set_yticks(range(4))
-    ax.set_yticklabels(["st1 Murrel", "st2 Catla", "st3 Composite",
-                        "st4 Mud crab"], fontsize=10)
-    for i in range(4):
+    ax.set_yticks(range(3))
+    ax.set_yticklabels(["st1 Murrel", "st2 Catla", "st4 Mud crab"],
+                       fontsize=10)
+    for i in range(3):
         for j in range(5):
             ax.text(j, i, f"{imp[i,j]:.2f}", ha="center", va="center",
                     fontsize=12, fontweight="bold",
@@ -126,31 +124,39 @@ def gate10_features():
     plt.savefig(p, dpi=150); plt.close(); print("saved", p)
 
 
-# ── 4 · Station regressor R2 heatmap ────────────────────────────
+# ── 4 · Station regressor R2 heatmap — deployed-model eval ──────
 def station_r2_heatmap():
-    targets = ["DO_next", "pH_next", "Temp_next", "Ammonia_next",
+    import json as _json
+    with open(os.path.join(OUT, "station_metrics.json")) as f:
+        m = _json.load(f)
+    targets = ["dissolved_oxygen_next", "ph_next", "temperature_next",
+               "ammonia_next", "turbidity_next", "nitrate_next"]
+    tlabels = ["DO_next", "pH_next", "Temp_next", "Ammonia_next",
                "Turbidity_next", "Nitrate_next"]
-    cols = ["st1 RF", "st1 NN", "st2 RF", "st2 NN", "st3 RF", "st3 NN"]
+    cols = [("station1", "st1"), ("station2", "st2"), ("station4", "st4")]
+    kinds = ["rf", "nn", "lstm"]
+    colnames = [f"{lab} {k.upper()}" for sid, lab in cols
+                for k in kinds if m[sid].get(k)]
     r2 = np.array([
-        [-0.00, -0.03,  0.52,  0.32,  0.39,  0.48],   # DO
-        [-0.01, -0.06,  0.49,  0.47, -1.91, -2.52],   # pH
-        [-0.00, -0.07,  0.40, -0.13, -0.09, -0.60],   # Temp
-        [-0.01, -0.38, -0.07,  0.27,  0.17,  0.04],   # Ammonia
-        [-0.00, -0.09, -1.32, -0.96, -2.89, -2.42],   # Turbidity
-        [ 0.00, -0.04,  0.60,  0.50, -0.31, -0.16],   # Nitrate
+        [m[sid][k][t]["r2"] for sid, _ in cols for k in kinds if m[sid].get(k)]
+        for t in targets
     ])
-    fig, ax = plt.subplots(figsize=(10, 6))
-    im = ax.imshow(r2, cmap="RdYlGn", vmin=-3, vmax=0.6, aspect="auto")
-    ax.set_xticks(range(6)); ax.set_xticklabels(cols, fontsize=10)
-    ax.set_yticks(range(6)); ax.set_yticklabels(targets, fontsize=10)
-    for i in range(6):
-        for j in range(6):
-            ax.text(j, i, f"{r2[i,j]:.2f}", ha="center", va="center",
-                    fontsize=9.5, fontweight="bold",
-                    color=NAVY if abs(r2[i, j]) < 1.9 else "white")
-    ax.set_title("Station next-step regressors — R² per target\n"
-                 "(green = beats baseline · red = worse than predicting the mean)",
-                 fontsize=12.5, fontweight="bold", color=NAVY)
+    fig, ax = plt.subplots(figsize=(11.5, 6))
+    im = ax.imshow(np.clip(r2, -1, 1), cmap="RdYlGn", vmin=-1, vmax=1,
+                   aspect="auto")
+    ax.set_xticks(range(len(colnames)))
+    ax.set_xticklabels(colnames, fontsize=9.5)
+    ax.set_yticks(range(len(tlabels))); ax.set_yticklabels(tlabels, fontsize=10)
+    for i in range(len(tlabels)):
+        for j in range(len(colnames)):
+            v = r2[i, j]
+            ax.text(j, i, f"{v:.2f}" if v > -1.5 else f"{v:.0f}*",
+                    ha="center", va="center", fontsize=8.5, fontweight="bold",
+                    color=NAVY if -0.9 < v < 0.9 else "white")
+    ax.set_title("Station next-step regressors — R² per target "
+                 "(deployed models, temporal 80/20)\n"
+                 "green = beats baseline · red = worse than mean "
+                 "(* = below −1.5)", fontsize=12, fontweight="bold", color=NAVY)
     fig.colorbar(im, ax=ax, fraction=0.04, label="R²")
     plt.tight_layout()
     p = os.path.join(OUT, "station_r2_heatmap.png")

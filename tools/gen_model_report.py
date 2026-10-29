@@ -171,14 +171,17 @@ def build():
          color=(0x44, 0x44, 0x44), space_after=14)
 
     # ── Model inventory summary ──
-    heading(doc, "Model Inventory — 28 Trained Models", 1)
+    heading(doc, "Model Inventory — 24 Models Presented", 1)
     lead(doc, "Two services own the ML stack: Aquavolt validates readings "
-         "(5 models) and Aqua Twin predicts outcomes (23 models).")
+         "(4 models) and Aqua Twin predicts outcomes (20 models). This "
+         "report covers the three live stations — murrel, catla, mud crab. "
+         "The station3 multispecies-composite artifacts remain deployed as "
+         "legacy (Gate-10 default routing) but are excluded here.")
     table(doc, [
         ["Layer", "Owner", "Models", "What it decides"],
         ["Validation — Gate 10 realism",
          "Aquavolt (Nithusan)",
-         "4 RF classifiers (one per station)",
+         "3 RF classifiers (st1, st2, st4)",
          '"Is this sensor reading plausible for this species?"'],
         ["Virtual sensor",
          "Aquavolt (Vithusan)",
@@ -186,7 +189,7 @@ def build():
          '"What is DO% saturation from pH + temperature alone?"'],
         ["Prediction — station suite",
          "Aqua Twin (Sathurshan)",
-         "11 models (RF + NN + LSTM per station)",
+         "8 models — st1/st2: RF+NN+LSTM · st4: RF+LSTM",
          '"What happens to pond state under this scenario?"'],
         ["Prediction — tropical suite",
          "Aqua Twin (Sathurshan)",
@@ -197,17 +200,17 @@ def build():
          "fish_behavior + water_quality",
          "Stress/behavior classification and quality risk"],
     ], widths=[1.5, 1.4, 1.9, 2.2])
-    caption(doc, "28 trained model binaries · 68 artifact files · ~285 MB "
-            "deployed to two Railway volumes (Aquavolt /app/models, "
-            "aqua-twin-be /app/ml_models/artifacts).")
+    caption(doc, "24 trained model binaries presented · deployed to two "
+            "Railway volumes (Aquavolt /app/models, aqua-twin-be "
+            "/app/ml_models/artifacts).")
 
     divider(doc)
 
     # ═══════════════ PART A — THE 4 STATIONS ═══════════════
-    heading(doc, "Part A — The Four Stations", 1)
+    heading(doc, "Part A — The Three Stations", 1)
     lead(doc, "Each station is one real pond with one stocked species, one "
-         "trained model suite, and one realism classifier. Stations 1–3 use "
-         "92,691 rows of real Guntur telemetry (Feb 2022 – Jan 2023); "
+         "trained model suite, and one realism classifier. Stations 1–2 use "
+         "61,751 rows of real Guntur telemetry (Feb 2022 – Jan 2023); "
          "station 4 is the mud-crab pond built from 6,705 external real rows "
          "+ 8,294 generated diurnal-walk rows (14,999 total).")
 
@@ -217,8 +220,6 @@ def build():
         ["station1", "Murrel (Channa striata)", "30,028",
          "Guntur AP real telemetry", "RF + NN + LSTM"],
         ["station2", "Catla (Catla catla)", "31,723",
-         "Guntur AP real telemetry", "RF + NN + LSTM"],
-        ["station3", "Multi-species composite", "30,940",
          "Guntur AP real telemetry", "RF + NN + LSTM"],
         ["station4", "Mud crab (Scylla spp.)", "14,999",
          "6,705 real (Bangladesh 4,552 + Indonesia 2,153) + 8,294 generated",
@@ -231,55 +232,52 @@ def build():
     heading(doc, "A.2 — Measured parameter bands (training data means)", 2)
     table(doc, [
         ["Parameter", "station1 murrel", "station2 catla",
-         "station3 composite", "station4 mud crab"],
+         "station4 mud crab"],
         ["Temperature °C", "24.7 mean · 20.3–28.7 optimal",
-         "25.7 · 21.7–29.4", "30.0 · 24.7–35.5", "26.7 · 25.0–28.1"],
-        ["pH", "6.63 · 5.70–7.55", "6.86 · 5.84–7.86",
-         "6.33 · 5.41–7.05", "7.46 · 7.00–7.80"],
+         "25.7 · 21.7–29.4", "26.7 · 25.0–28.1"],
+        ["pH", "6.63 · 5.70–7.55", "6.86 · 5.84–7.86", "7.46 · 7.00–7.80"],
         ["Dissolved O₂ mg/L", "9.56 · 6.60–12.59", "9.41 · 6.20–12.87",
-         "8.63 · 4.85–12.23", "7.03 · 6.67–7.37"],
+         "7.03 · 6.67–7.37"],
         ["Ammonia (TAN) mg/L", "0.095 · 0.023–0.095", "0.121 · 0.025–0.100",
-         "0.241 · 0.076–0.220", "0.083 · 0.065–0.096"],
+         "0.083 · 0.065–0.096"],
         ["Turbidity NTU", "36.2 · 21.9–36.3", "49.1 · 22.6–37.5",
-         "67.4 · 30.0–59.0", "25.0 · 10.0–30.1"],
+         "25.0 · 10.0–30.1"],
         ["Nitrate mg/L", "26.2 · 12.0–32.0", "30.2 · 13.2–34.9",
-         "67.5 · 32.9–98.7", "1.99 · 1.73–2.26"],
-    ], widths=[1.2, 1.5, 1.5, 1.5, 1.5])
+         "1.99 · 1.73–2.26"],
+    ], widths=[1.5, 1.8, 1.8, 1.8])
     caption(doc, "Values = mean · optimal band from each station's "
-            "*_thresholds.json. Note station3 runs hot/turbid with high "
-            "nitrate; station4 mud crab is narrow-banded and pH-stable — "
-            "why its realism model needs different fault boundaries.")
+            "*_thresholds.json. Station4 mud crab is narrow-banded and "
+            "pH-stable with far lower nitrate — a different chemistry "
+            "regime, which is why it gets its own realism model.")
 
     heading(doc, "A.3 — Station model performance (next-step regression)", 2)
-    lead(doc, "Per-station RF and NN predict the next 20-minute value for "
-         "six parameters. R² close to or below 0 means the model is no "
-         "better than predicting the mean — honest numbers, reported as "
-         "trained. The LSTM (primary) metrics were printed at train time "
-         "but not persisted to the repo.")
+    lead(doc, "All eight deployed models were re-evaluated on their own "
+         "chronological 20% holdout (same protocol the trainer used: "
+         "temporal split, no shuffle). R² near/below 0 = no better than "
+         "predicting the mean. Station4's RF is the best predictor in the "
+         "suite (overall R² = 0.92) — honest caveat: 55% of its frame is "
+         "generated diurnal walk, so its structure is easier to learn.")
     table(doc, [
-        ["Target", "st1 RF", "st1 NN", "st2 RF", "st2 NN",
-         "st3 RF", "st3 NN"],
-        ["DO_next (mg/L)", "−0.00", "−0.03", "0.52", "0.32", "0.39", "0.48"],
-        ["pH_next", "−0.01", "−0.06", "0.49", "0.47", "−1.91", "−2.52"],
-        ["Temp_next (°C)", "−0.00", "−0.07", "0.40", "−0.13",
-         "−0.09", "−0.60"],
-        ["Ammonia_next (mg/L)", "−0.01", "−0.38", "−0.07", "0.27",
-         "0.17", "0.04"],
-        ["Turbidity_next (NTU)", "−0.00", "−0.09", "−1.32", "−0.96",
-         "−2.89", "−2.42"],
-        ["Nitrate_next (mg/L)", "0.00", "−0.04", "0.60", "0.50",
-         "−0.31", "−0.16"],
-    ], widths=[1.7, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8])
-    caption(doc, "R² on held-out data from training_full_log.txt. Station1 "
-            "models sit near baseline across targets (murrel pond is "
-            "stable — hard to beat the mean); DO next-step prediction is "
-            "the strongest signal on stations 2–3; turbidity is a volatile "
-            "sensor and fails to predict everywhere.")
+        ["Model", "DO", "pH", "Temp", "NH₃", "Turb.", "Nitrate", "Overall R²"],
+        ["st1 RF", "−0.00", "−0.01", "−0.00", "−0.01", "−0.00", "0.00", "−0.00"],
+        ["st1 NN", "−0.03", "−0.06", "−0.07", "−0.38", "−0.09", "−0.04", "−0.11"],
+        ["st1 LSTM", "−0.00", "−0.01", "−0.01", "−36.1*", "−0.00", "−0.00", "−6.02"],
+        ["st2 RF", "0.52", "0.49", "0.40", "−0.07", "−1.32", "0.60", "0.10"],
+        ["st2 NN", "0.32", "0.47", "−0.13", "0.27", "−0.96", "0.50", "0.08"],
+        ["st2 LSTM", "−0.00", "−0.00", "−0.00", "−0.31", "−0.00", "−0.00", "−0.05"],
+        ["st4 RF", "0.80", "1.00", "0.99", "0.96", "0.99", "0.80", "0.92"],
+        ["st4 LSTM", "0.68", "0.60", "0.91", "0.12", "1.00", "0.68", "0.66"],
+    ], widths=[0.9, 0.65, 0.65, 0.65, 0.7, 0.65, 0.7, 0.9])
+    caption(doc, "R² per target (last column = overall) from the deployed "
+            "artifacts — eval_station_models.py, station_metrics.json. "
+            "*st1 LSTM ammonia R² = −36.1 (off-scale outlier). Station4's "
+            "RF is near-perfect on the smooth generated walk; station1 "
+            "murrel stays at baseline across every model type.")
     figure(doc, os.path.join(ROOT, "docs", "diagrams", "models",
                              "station_r2_heatmap.png"),
-           caption_text="R² heatmap — dark green = the model beats "
-           "predicting the mean; red = worse than baseline. DO is the only "
-           "consistently predictable parameter; turbidity fails everywhere.")
+           caption_text="R² heatmap — station4's column is solid green "
+           "across all six targets; stations 1–2 predict only DO/pH/"
+           "temp/nitrate partially, and turbidity fails on real data.")
 
     heading(doc, "A.4 — What the station models are used for", 2)
     bullet(doc, "The ScenarioScreen 'what-if' engine — feeding changes, "
@@ -290,7 +288,7 @@ def build():
            "reference — implemented as a priority chain keyed by stationId.",
            bold_prefix="Inference order: ")
     bullet(doc, "Each prediction carries the station's speciesKey "
-           "(murrel / catla / multispecies / mudcrab) so risk scoring and "
+           "(murrel / catla / mudcrab) so risk scoring and "
            "recommendations are species-aware.",
            bold_prefix="Species binding: ")
 
@@ -309,8 +307,9 @@ def build():
            "[pH, temp, hour, d_pH, d_temp]. No baseline → gate skipped "
            "(fail-open).", bold_prefix="Input: ")
     bullet(doc, "Species routes to the right model — murrel→station1, "
-           "catla→station2, mudcrab/scylla→station4, everything "
-           "else→station3 (multispecies default).",
+           "catla→station2, mudcrab/scylla→station4. Unmapped species "
+           "fall back to a legacy composite profile (deployed but "
+           "excluded from this report).",
            bold_prefix="Routing: ")
     bullet(doc, "RandomForestClassifier(200) → predict_proba → realism "
            "score 0.00–1.00. Zones: <0.20 reject (ml_unrealistic), "
@@ -329,8 +328,6 @@ def build():
          "[[6540, 305], [321, 6525]]"],
         ["station2 · Catla", "0.956", "0.96", "0.95", "0.96",
          "[[6852, 332], [300, 6885]]"],
-        ["station3 · Composite", "0.974", "0.96", "0.99", "0.97",
-         "[[9101, 127], [358, 8870]]"],
         ["station4 · Mud crab", "0.984", "0.98", "0.99", "0.98",
          "[[4331, 50], [94, 4287]]"],
     ], widths=[1.7, 0.8, 0.8, 0.7, 0.6, 2.4])
@@ -340,23 +337,23 @@ def build():
             "models/realism/realism_training_log.txt.")
     figure(doc, os.path.join(ROOT, "docs", "diagrams", "models",
                              "gate10_confusion.png"),
-           caption_text="Confusion matrices for all four realism "
+           caption_text="Confusion matrices for the three realism "
            "classifiers — diagonal dominance in every pond, with the "
            "strongest separation on station4 mud crab.")
     figure(doc, os.path.join(ROOT, "docs", "diagrams", "models",
                              "gate10_metrics.png"),
            caption_text="Accuracy / precision / recall / F1 side-by-side — "
-           "all four stations clear 0.95 on the 'unrealistic' class.")
+           "all three stations clear 0.95 on the 'unrealistic' class.")
 
     heading(doc, "B.3 — Feature importance (what the model judges)", 2)
     table(doc, [
-        ["Feature", "st1", "st2", "st3", "st4"],
-        ["d_temp (Δ temperature)", "0.33", "0.33", "0.25", "0.31"],
-        ["d_ph (Δ pH)", "0.28", "0.27", "0.32", "0.44"],
-        ["temperature", "0.18", "0.21", "0.21", "0.12"],
-        ["pH", "0.17", "0.17", "0.20", "0.13"],
-        ["hour", "0.03", "0.02", "0.02", "0.01"],
-    ], widths=[2.2, 1.0, 1.0, 1.0, 1.0])
+        ["Feature", "st1", "st2", "st4"],
+        ["d_temp (Δ temperature)", "0.33", "0.33", "0.31"],
+        ["d_ph (Δ pH)", "0.28", "0.27", "0.44"],
+        ["temperature", "0.18", "0.21", "0.12"],
+        ["pH", "0.17", "0.17", "0.13"],
+        ["hour", "0.03", "0.02", "0.01"],
+    ], widths=[2.4, 1.2, 1.2, 1.2])
     caption(doc, "The two delta features carry 0.56–0.75 combined weight — "
             "the model scores plausibility of movement, not absolute "
             "levels. That's why it needs the previous baseline and why "
@@ -455,13 +452,13 @@ def build():
     heading(doc, "Part D — What Every Model Is Used For", 1)
     table(doc, [
         ["Model", "Layer", "Input", "Output / Purpose"],
-        ["realism_station1–4", "Gateway Gate 10",
+        ["realism_station1/2/4", "Gateway Gate 10",
          "[pH, temp, hour, d_pH, d_temp] + baseline",
          "Realism score 0–1 → reject / flag / accept"],
         ["virtual_do_regressor", "Aquavolt edge",
          "[Temp, pH, Temp², pH², T×pH]",
          "DO% saturation → DO mg/L via sat(T)"],
-        ["station1–4 RF/NN/LSTM", "Twin scenario engine",
+        ["station1/2/4 RF/NN/LSTM", "Twin scenario engine",
          "30 engineered features per station",
          "Next 20-min pond state under scenario adjustments"],
         ["tropical_* ×10", "Twin species predictor",
@@ -477,25 +474,37 @@ def build():
 
     heading(doc, "Honest limitations (things the numbers admit)", 2)
     bullet(doc, "Station RF/NN R² is weak-to-negative on pH, turbidity, "
-           "ammonia and nitrate — the models honestly can't predict those "
-           "next-step from state alone on stations 1–3.",
+           "ammonia and nitrate — on real Guntur data the models honestly "
+           "can't predict those next-step from state alone. DO is the "
+           "only consistently predictable target on station2.",
            bold_prefix="Prediction accuracy: ")
-    bullet(doc, "LSTM, station4, tropical, fish_behavior and water_quality "
-           "metrics were printed at train time but never persisted — the "
-           "scripts report them, the repo doesn't save them.",
+    bullet(doc, "The inference chain prefers LSTM but fresh eval shows "
+           "st1/st2 LSTMs underperform their RFs — and on station4 the "
+           "deployed LSTM (0.66) trails the deployed RF (0.92). The "
+           "priority order is a config choice, not a performance ranking.",
+           bold_prefix="LSTM vs RF: ")
+    bullet(doc, "Tropical, fish_behavior and water_quality metrics were "
+           "printed at train time but never persisted — the scripts "
+           "report them, the repo doesn't save them.",
            bold_prefix="Missing persisted metrics: ")
     bullet(doc, "Virtual DO was trained on only 118 rows with a 3-level "
            "target — R²=0.5751 is honest, not impressive, and the report "
            "says exactly that.", bold_prefix="Virtual DO caveats: ")
     bullet(doc, "Station4 mud crab is 45% real-anchored — 6,705 of 14,999 "
-           "rows are real; the diurnal walk was generated because no public "
-           "crab time-series exists.", bold_prefix="Mud crab data: ")
+           "rows are real; the rest is generated diurnal walk because no "
+           "public crab time-series exists. Its R²=0.92 partly reflects "
+           "that synthetic smoothness.", bold_prefix="Mud crab data: ")
+    bullet(doc, "station3 (multispecies composite) is excluded per "
+           "presentation scope — its artifacts remain deployed because "
+           "Gate-10 default routing still maps unmapped species to it.",
+           bold_prefix="Legacy station3: ")
 
     # ── Footer ──
     divider(doc)
-    para(doc, "Generated from the actual training logs in this repository. "
-         "Every metric above is verbatim from a saved log — no numbers "
-         "were reconstructed or estimated.",
+    para(doc, "Generated from the saved training logs plus a fresh "
+         "deployed-model evaluation (tools/eval_station_models.py → "
+         "station_metrics.json) — every number is either verbatim from a "
+         "log or measured against the artifacts on disk.",
          size=9.5, italic=True, align=WD_ALIGN_PARAGRAPH.CENTER,
          color=(0x66, 0x77, 0x88), space_after=0)
 

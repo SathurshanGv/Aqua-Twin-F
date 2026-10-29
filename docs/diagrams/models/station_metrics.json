@@ -1,0 +1,217 @@
+{
+  "station1": {
+    "rf": {
+      "dissolved_oxygen_next": {
+        "mae": 3.7173,
+        "r2": -0.0023
+      },
+      "ammonia_next": {
+        "mae": 0.0075,
+        "r2": -0.0075
+      },
+      "ph_next": {
+        "mae": 0.867,
+        "r2": -0.0052
+      },
+      "temperature_next": {
+        "mae": 3.2665,
+        "r2": -0.0011
+      },
+      "turbidity_next": {
+        "mae": 6.3039,
+        "r2": -0.0019
+      },
+      "nitrate_next": {
+        "mae": 9.7408,
+        "r2": 0.0001
+      }
+    },
+    "nn": {
+      "dissolved_oxygen_next": {
+        "mae": 3.7581,
+        "r2": -0.0306
+      },
+      "ammonia_next": {
+        "mae": 0.0084,
+        "r2": -0.3817
+      },
+      "ph_next": {
+        "mae": 0.8821,
+        "r2": -0.0562
+      },
+      "temperature_next": {
+        "mae": 3.3435,
+        "r2": -0.0668
+      },
+      "turbidity_next": {
+        "mae": 6.4753,
+        "r2": -0.0879
+      },
+      "nitrate_next": {
+        "mae": 9.8514,
+        "r2": -0.0388
+      }
+    },
+    "lstm": {
+      "dissolved_oxygen_next": {
+        "mae": 3.7161,
+        "r2": -0.0006
+      },
+      "ammonia_next": {
+        "mae": 0.0521,
+        "r2": -36.1234
+      },
+      "ph_next": {
+        "mae": 0.8671,
+        "r2": -0.0057
+      },
+      "temperature_next": {
+        "mae": 3.2741,
+        "r2": -0.0079
+      },
+      "turbidity_next": {
+        "mae": 6.3018,
+        "r2": -0.0017
+      },
+      "nitrate_next": {
+        "mae": 9.7611,
+        "r2": -0.0037
+      }
+    }
+  },
+  "station2": {
+    "rf": {
+      "dissolved_oxygen_next": {
+        "mae": 1.4033,
+        "r2": 0.5244
+      },
+      "ammonia_next": {
+        "mae": 0.2382,
+        "r2": -0.0687
+      },
+      "ph_next": {
+        "mae": 0.8095,
+        "r2": 0.4875
+      },
+      "temperature_next": {
+        "mae": 5.8009,
+        "r2": 0.4008
+      },
+      "turbidity_next": {
+        "mae": 107.7185,
+        "r2": -1.3204
+      },
+      "nitrate_next": {
+        "mae": 17.4291,
+        "r2": 0.5956
+      }
+    },
+    "nn": {
+      "dissolved_oxygen_next": {
+        "mae": 1.695,
+        "r2": 0.3229
+      },
+      "ammonia_next": {
+        "mae": 0.1957,
+        "r2": 0.2738
+      },
+      "ph_next": {
+        "mae": 0.8954,
+        "r2": 0.4711
+      },
+      "temperature_next": {
+        "mae": 7.3698,
+        "r2": -0.1284
+      },
+      "turbidity_next": {
+        "mae": 98.771,
+        "r2": -0.9641
+      },
+      "nitrate_next": {
+        "mae": 19.0356,
+        "r2": 0.5039
+      }
+    },
+    "lstm": {
+      "dissolved_oxygen_next": {
+        "mae": 3.7709,
+        "r2": -0.0014
+      },
+      "ammonia_next": {
+        "mae": 0.0083,
+        "r2": -0.3112
+      },
+      "ph_next": {
+        "mae": 0.878,
+        "r2": -0.0032
+      },
+      "temperature_next": {
+        "mae": 3.2556,
+        "r2": -0.0027
+      },
+      "turbidity_next": {
+        "mae": 6.2595,
+        "r2": -0.0008
+      },
+      "nitrate_next": {
+        "mae": 9.7613,
+        "r2": -0.0006
+      }
+    }
+  },
+  "station4": {
+    "rf": {
+      "dissolved_oxygen_next": {
+        "mae": 0.1722,
+        "r2": 0.7979
+      },
+      "ammonia_next": {
+        "mae": 0.0038,
+        "r2": 0.9579
+      },
+      "ph_next": {
+        "mae": 0.0127,
+        "r2": 0.9973
+      },
+      "temperature_next": {
+        "mae": 0.0865,
+        "r2": 0.9925
+      },
+      "turbidity_next": {
+        "mae": 1.7312,
+        "r2": 0.9854
+      },
+      "nitrate_next": {
+        "mae": 0.1229,
+        "r2": 0.8002
+      }
+    },
+    "nn": null,
+    "lstm": {
+      "dissolved_oxygen_next": {
+        "mae": 0.2115,
+        "r2": 0.677
+      },
+      "ammonia_next": {
+        "mae": 0.0174,
+        "r2": 0.1213
+      },
+      "ph_next": {
+        "mae": 0.1558,
+        "r2": 0.597
+      },
+      "temperature_next": {
+        "mae": 0.3198,
+        "r2": 0.913
+      },
+      "turbidity_next": {
+        "mae": 0.933,
+        "r2": 0.9958
+      },
+      "nitrate_next": {
+        "mae": 0.1553,
+        "r2": 0.6801
+      }
+    }
+  }
+}
