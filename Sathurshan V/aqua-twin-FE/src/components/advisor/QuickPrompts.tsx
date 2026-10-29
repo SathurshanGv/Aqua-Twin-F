@@ -11,7 +11,7 @@ const PROMPTS = [
   'What happens if I overfeed?',
   'How do I increase dissolved oxygen?',
   'Is my ammonia level safe?',
-  'Best temperature for tilapia?',
+  'Best temperature for murrel?',
 ];
 
 export const QuickPrompts: React.FC<QuickPromptsProps> = ({ onSelect }) => {

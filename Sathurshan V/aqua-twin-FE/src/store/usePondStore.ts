@@ -40,7 +40,7 @@ export const usePondStore = create<PondStore>((set) => ({
   scenarioInput: {},
   scenarioResult: null,
   sensorHealth: null,
-  selectedSpeciesId: 'tilapia',
+  selectedSpeciesId: 'murrel',
   speciesLoaded: false,
 
   setCurrentPond: (pond) =>

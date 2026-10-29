@@ -120,7 +120,7 @@ export const AdvisorScreen: React.FC = () => {
         }));
 
         // Send the Dashboard-selected species for species-aware advice
-        const speciesKey = usePondStore.getState().selectedSpeciesId ?? 'tilapia';
+        const speciesKey = usePondStore.getState().selectedSpeciesId ?? 'murrel';
 
         // Send last scenario context if available
         const { lastAdjustmentsText, lastDuration, predictionResult } = useScenarioStore.getState();
