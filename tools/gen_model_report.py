@@ -133,6 +133,15 @@ def caption(doc, text):
     return p
 
 
+def figure(doc, path, width=6.5, caption_text=None):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = p.add_run()
+    r.add_picture(path, width=Inches(width))
+    if caption_text:
+        caption(doc, caption_text)
+
+
 def divider(doc):
     p = doc.add_paragraph()
     p.paragraph_format.space_before = Pt(8)
@@ -266,6 +275,11 @@ def build():
             "stable — hard to beat the mean); DO next-step prediction is "
             "the strongest signal on stations 2–3; turbidity is a volatile "
             "sensor and fails to predict everywhere.")
+    figure(doc, os.path.join(ROOT, "docs", "diagrams", "models",
+                             "station_r2_heatmap.png"),
+           caption_text="R² heatmap — dark green = the model beats "
+           "predicting the mean; red = worse than baseline. DO is the only "
+           "consistently predictable parameter; turbidity fails everywhere.")
 
     heading(doc, "A.4 — What the station models are used for", 2)
     bullet(doc, "The ScenarioScreen 'what-if' engine — feeding changes, "
@@ -324,6 +338,15 @@ def build():
             "must catch. Mud crab is best (0.984) because its band is the "
             "narrowest and its faults are most distinctive. Source: "
             "models/realism/realism_training_log.txt.")
+    figure(doc, os.path.join(ROOT, "docs", "diagrams", "models",
+                             "gate10_confusion.png"),
+           caption_text="Confusion matrices for all four realism "
+           "classifiers — diagonal dominance in every pond, with the "
+           "strongest separation on station4 mud crab.")
+    figure(doc, os.path.join(ROOT, "docs", "diagrams", "models",
+                             "gate10_metrics.png"),
+           caption_text="Accuracy / precision / recall / F1 side-by-side — "
+           "all four stations clear 0.95 on the 'unrealistic' class.")
 
     heading(doc, "B.3 — Feature importance (what the model judges)", 2)
     table(doc, [
@@ -338,6 +361,11 @@ def build():
             "the model scores plausibility of movement, not absolute "
             "levels. That's why it needs the previous baseline and why "
             "a first reading is skipped rather than judged.")
+    figure(doc, os.path.join(ROOT, "docs", "diagrams", "models",
+                             "gate10_feature_importance.png"),
+           caption_text="Feature-importance heatmap — d_temp and d_ph own "
+           "the decision; raw level features matter far less, and 'hour' "
+           "barely registers.")
 
     heading(doc, "B.4 — Live production results (verified on Railway)", 2)
     table(doc, [
@@ -395,6 +423,11 @@ def build():
             "learners on n=118. Features: [Temp, pH, Temp², pH², T×pH]. "
             "Source: report/ml_pipeline_full_log.txt + "
             "virtual_do_sensor_ml_report.md.")
+    figure(doc, os.path.join(ROOT, "docs", "diagrams", "models",
+                             "virtualdo_comparison.png"),
+           caption_text="Five-model benchmark — the tuned Random Forest "
+           "leads on both R² and RMSE; the stacking ensemble fails "
+           "outright on this dataset size.")
 
     heading(doc, "C.3 — Operating envelope and the tropical fallback", 2)
     bullet(doc, "Trained on RAS data at 28–33 °C / pH 6.6–7.5 — the "
@@ -408,6 +441,13 @@ def build():
            "physics clamp DO% = 85 − |pH−7|·5 runs — and the mg/L "
            "conversion via sat(T) always applies.",
            bold_prefix="Fallback: ")
+    figure(doc, os.path.join(ROOT, "docs", "diagrams", "models",
+                             "virtualdo_pred_vs_actual.png"),
+           caption_text="Proof the envelope matters — running the model on "
+           "the local RAS O₂ rows (all at 10.5–14.6 °C, outside the "
+           "28–33 °C training regime) makes it saturate at its ~94 % "
+           "ceiling for every input. The tropical fallback exists precisely "
+           "for this case.")
 
     divider(doc)
 
