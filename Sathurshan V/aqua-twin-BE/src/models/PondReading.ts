@@ -11,6 +11,7 @@ export interface PondReadingDocument extends Document {
   ammonia?: number;
   toxicAmmonia?: number;
   tanMgL?: number;
+  tanTestedAt?: Date;
   nitrite?: number;
   turbidity?: number;
   salinity?: number;
@@ -41,6 +42,7 @@ const PondReadingSchema = new Schema<PondReadingDocument>(
     // pond profile; tanMgL records which TAN value produced this NH3.
     toxicAmmonia: { type: Number },
     tanMgL: { type: Number },
+    tanTestedAt: { type: Date },
     nitrite: { type: Number },
     turbidity: { type: Number },
     salinity: { type: Number },
