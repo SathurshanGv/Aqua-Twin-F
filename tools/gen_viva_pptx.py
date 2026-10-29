@@ -156,6 +156,22 @@ def picture(slide, name, x, y, w=None, h=None):
         slide.shapes.add_picture(path, x, y, width=w, height=h)
 
 
+def small_formula(slide, x, y, w, lines):
+    """Compact equation footnote — light box, mono teal text."""
+    box = rect(slide, x, y, w, Inches(0.75), LIGHT, line=TEAL)
+    tf = box.text_frame; tf.word_wrap = True
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    tf.margin_left = Inches(0.15); tf.margin_right = Inches(0.1)
+    tf.margin_top = tf.margin_bottom = Inches(0.04)
+    for i, (txt, mono) in enumerate(lines):
+        para = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        para.alignment = PP_ALIGN.LEFT
+        r = para.add_run(); r.text = txt
+        r.font.size = Pt(11); r.font.bold = mono
+        r.font.color.rgb = TEAL if mono else GREY
+        r.font.name = "Consolas" if mono else "Segoe UI"
+
+
 def new(n, title, subtitle=None, owner=None):
     s = prs.slides.add_slide(BLANK)
     header(s, n, title, subtitle, owner)
@@ -296,6 +312,11 @@ bullets(s, Inches(0.7), Inches(1.7), Inches(6.2), Inches(4.2), [
     ("Honest labeling: ", "tagged virtual_sensor everywhere — never claims a real measurement"),
 ], size=17, gap=14)
 picture(s, "virtualdo_comparison.png", Inches(7.1), Inches(1.65), w=Inches(5.9))
+small_formula(s, Inches(0.7), Inches(5.05), Inches(6.2), [
+    ("Virtual DO mg/L conversion", False),
+    ("DO_sat(T) = 14.76 - 0.41·T + 0.0085·T^2   (0-40°C)", True),
+    ("DO_mgL = (DO% / 100) x DO_sat(T)", True),
+])
 callout(s, Inches(0.7), Inches(5.95), Inches(12.2), Inches(0.75),
         "0.575 is honest, not impressive — n=118, 3-level target. That's why the fallback exists.",
         fill=AMBER, size=15)
@@ -378,6 +399,11 @@ bullets(s, Inches(0.7), Inches(1.7), Inches(7.2), Inches(4.2), [
     ("Alert ", "when NH₃ exceeds the pond's limit (default 0.05 mg/L)"),
     ("Honest: ", "we derive the toxic fraction — we never claim to measure TAN"),
 ], size=18, gap=16)
+small_formula(s, Inches(0.7), Inches(4.55), Inches(6.9), [
+    ("Unionized fraction — Emerson et al. (1975)", False),
+    ("pKa(T) = 0.09018 + 2729.92 / T(K)", True),
+    ("f_NH3 = 1 / (1 + 10^(pKa - pH))   ->   NH3 = TAN x f_NH3", True),
+])
 rect(s, Inches(8.3), Inches(1.8), Inches(4.5), Inches(4.4), LIGHT)
 text(s, Inches(8.3), Inches(1.95), Inches(4.5), Inches(0.5),
      "Same TAN 0.8 mg/L", size=18, bold=True, color=NAVY, align=PP_ALIGN.CENTER)
