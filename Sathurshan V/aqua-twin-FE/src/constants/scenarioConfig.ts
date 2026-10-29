@@ -30,4 +30,4 @@ export const THINGSPEAK_ADJUSTMENTS: AdjustmentConfig[] = [
 ];
 
 // Species with trained models (Pondsdata mode only)
-export const PONDS_DATA_STATIONS = ['station1', 'station2', 'station3'];
+export const PONDS_DATA_STATIONS = ['station1', 'station2', 'station4'];

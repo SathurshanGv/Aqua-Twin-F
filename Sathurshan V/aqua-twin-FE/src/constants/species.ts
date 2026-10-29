@@ -26,7 +26,7 @@ export const STATION_MAP: StationProfile[] = [
   { stationId: 'aquavolt-2', speciesKey: 'monodon',   displayName: 'Black Tiger Shrimp',        icon: '🦐' },
   { stationId: 'aquavolt-3', speciesKey: 'tilapia',   displayName: 'Nile Tilapia',              icon: '🐟' },
   { stationId: 'aquavolt-4', speciesKey: 'seabass',   displayName: 'Asian Seabass',             icon: '🐟' },
-  { stationId: 'aquavolt-5', speciesKey: 'mudcrab',  displayName: 'Mud Crab',                  icon: '🦀' },
+  { stationId: 'station4', speciesKey: 'mudcrab',  displayName: 'Mud Crab (Scylla serrata)',  icon: '🦀' },
   { stationId: 'aquavolt-6', speciesKey: 'scampi',    displayName: 'Giant Prawn',               icon: '🦐' },
   { stationId: 'aquavolt-7', speciesKey: 'milkfish', displayName: 'Milkfish',                  icon: '🐟' },
   { stationId: 'aquavolt-8', speciesKey: 'grouper',  displayName: 'Grouper',                   icon: '🐟' },

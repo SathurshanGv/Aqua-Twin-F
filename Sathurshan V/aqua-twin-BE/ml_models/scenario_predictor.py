@@ -658,6 +658,68 @@ def _build_lstm_sequence(current, lstm_scaler):
     return X_3d
 
 
+def _effective_state(current, adjustments, period):
+    """
+    Perturb the current pond state by the scenario adjustments BEFORE
+    model inference — the station models consume the 7 water-chemistry
+    features, so every slider must move the input vector or the
+    prediction stays frozen. Uses the same deltas as the rule engine
+    for operational changes (feeding / aeration / density).
+    """
+    temp_offset = adjustments.get('temperatureOffsetCelsius', 0) or 0
+    turb_offset = adjustments.get('turbidityOffsetNTU', 0) or 0
+    feed_change = (adjustments.get('feedingRatePercentChange', 0) or 0) / 100.0
+    aeration_change = adjustments.get('aerationHoursChange', 0) or 0
+    density_change = (adjustments.get('stockDensityPercentChange', 0) or 0) / 100.0
+
+    eff = dict(current)
+    eff['temperature'] = clamp(
+        current.get('temperature', 28.0) + temp_offset, 15, 40)
+    eff['ph'] = clamp(
+        current.get('ph', 7.5) + (adjustments.get('phOffset', 0) or 0), 4, 10)
+    eff['dissolvedOxygen'] = clamp(
+        current.get('dissolvedOxygen', 7.0) + (adjustments.get('dissolvedOxygenOffset', 0) or 0),
+        0, 20)
+    eff['ammonia'] = clamp(
+        current.get('ammonia', 0.1) + (adjustments.get('ammoniaOffset', 0) or 0), 0, 5)
+    eff['turbidity'] = clamp(
+        current.get('turbidity', 20.0) + turb_offset, 0, 200)
+    eff['nitrate'] = clamp(
+        current.get('nitrate', 0.0) + (adjustments.get('nitrateOffset', 0) or 0), 0, 150)
+    eff['manganese'] = clamp(
+        current.get('manganese', 0.5) + (adjustments.get('manganeseOffset', 0) or 0), 0, 10)
+
+    # Cross-parameter couplings (same physics as predict_rules)
+    if temp_offset != 0:
+        eff['dissolvedOxygen'] = clamp(eff['dissolvedOxygen'] - temp_offset * 0.2, 0, 20)
+        eff['ph'] = clamp(eff['ph'] - temp_offset * 0.05, 4, 10)
+        if temp_offset > 0:
+            eff['ammonia'] = clamp(eff['ammonia'] + temp_offset * 0.015, 0, 5)
+    if turb_offset > 0:
+        eff['dissolvedOxygen'] = clamp(eff['dissolvedOxygen'] - turb_offset * 0.01, 0, 20)
+
+    if feed_change != 0:
+        eff['ammonia'] = clamp(eff['ammonia'] + (
+            0.03 * feed_change * period if feed_change > 0 else 0), 0, 5)
+        eff['dissolvedOxygen'] = clamp(eff['dissolvedOxygen'] + (
+            -(0.02 * feed_change * period) if feed_change > 0
+            else 0.01 * abs(feed_change) * period), 0, 20)
+        if feed_change > 0:
+            eff['turbidity'] = clamp(eff['turbidity'] + 0.5 * feed_change * period, 0, 200)
+
+    if aeration_change != 0:
+        eff['dissolvedOxygen'] = clamp(eff['dissolvedOxygen'] + aeration_change * 0.4, 0, 20)
+        if aeration_change > 0:
+            eff['ammonia'] = clamp(eff['ammonia'] - 0.01 * aeration_change * period, 0, 5)
+
+    if density_change > 0:
+        eff['dissolvedOxygen'] = clamp(eff['dissolvedOxygen'] - 0.015 * density_change * period, 0, 20)
+        eff['ammonia'] = clamp(eff['ammonia'] + 0.02 * density_change * period, 0, 5)
+        eff['turbidity'] = clamp(eff['turbidity'] + 0.5 * density_change * period, 0, 200)
+
+    return eff
+
+
 def predict_tropical(current, adjustments, duration_hours, species_key):
     """Predict using a tropical species RF model. Returns None if model unavailable."""
     models = _load_tropical_model(species_key)
@@ -723,21 +785,43 @@ def predict_ml(current, adjustments, duration_hours):
     Tries LSTM first (better at temporal patterns), falls back to RF, then rules.
     Also checks for tropical species models (trained on synthetic rule-engine data).
     """
-    # Check for tropical species model first
+    period = duration_hours / 6.0
+    # Perturb the pond state by every adjustment before inference —
+    # without this the model input never changes and every scenario
+    # returns the identical predicted state.
+    eff = _effective_state(current, adjustments, period)
+
     species_key = adjustments.get('speciesKey', '')
-    if species_key and species_key.lower() in TROPICAL_SPECIES:
-        tropical_result = predict_tropical(current, adjustments, duration_hours, species_key)
-        if tropical_result is not None:
-            return tropical_result
 
-    station_id = current.get('stationId', current.get('pondId', 'station1')).lower()
-    # Normalise: map pondId to stationId if needed
-    if station_id not in ('station1', 'station2', 'station3', 'station4'):
-        station_id = 'station1'  # default fallback station
+    # Station selection: the UI picks a real-data station chip and sends
+    # it in adjustments.stationId — that explicit choice beats the pond's
+    # embedded stationId/pondId and beats the tropical models.
+    station_id = (adjustments.get('stationId')
+                  or current.get('stationId')
+                  or current.get('pondId')
+                  or '').lower()
 
-    models = _load_station_models(station_id)
-    if not models or ('rf' not in models and 'lstm' not in models):
-        return None  # No model for this station — caller falls back to rules
+    if station_id in ('station1', 'station2', 'station3', 'station4'):
+        models = _load_station_models(station_id)
+        if models and ('rf' in models or 'lstm' in models):
+            pass  # continue to station model path below
+        else:
+            # No artifact for this station — try tropical, else rules
+            if species_key.lower() in TROPICAL_SPECIES:
+                tropical_result = predict_tropical(eff, adjustments, duration_hours, species_key)
+                if tropical_result is not None:
+                    return tropical_result
+            return None
+    else:
+        # No station chosen — tropical species model, else default station
+        if species_key.lower() in TROPICAL_SPECIES:
+            tropical_result = predict_tropical(eff, adjustments, duration_hours, species_key)
+            if tropical_result is not None:
+                return tropical_result
+        station_id = 'station1'
+        models = _load_station_models(station_id)
+        if not models or ('rf' not in models and 'lstm' not in models):
+            return None  # caller falls back to rules
 
     # Try LSTM first (better at capturing temporal patterns)
     lstm_model  = models.get('lstm')
@@ -745,7 +829,7 @@ def predict_ml(current, adjustments, duration_hours):
 
     if lstm_model is not None and lstm_scaler is not None:
         try:
-            X_3d = _build_lstm_sequence(current, lstm_scaler)
+            X_3d = _build_lstm_sequence(eff, lstm_scaler)
             y_pred = lstm_model.predict(X_3d, verbose=0)[0]
             model_used = 'lstm'
             confidence = 0.88
@@ -758,7 +842,7 @@ def predict_ml(current, adjustments, duration_hours):
         if rf_model is None or scaler is None:
             return None
 
-        feature_vector = _build_feature_vector(current, adjustments, duration_hours)
+        feature_vector = _build_feature_vector(eff, adjustments, duration_hours)
 
         # Pad/trim to scaler's expected feature count
         expected_n = scaler.n_features_in_

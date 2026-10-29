@@ -148,6 +148,42 @@ export function runLocalScenario(
     );
   }
 
+  // pH offset → direct shift
+  if (adjustments.phOffset) {
+    predicted.ph = clamp(
+      predicted.ph + adjustments.phOffset * decay,
+      4,
+      10
+    );
+  }
+
+  // Dissolved oxygen offset → direct shift
+  if (adjustments.dissolvedOxygenOffset) {
+    predicted.dissolvedOxygen = clamp(
+      predicted.dissolvedOxygen + adjustments.dissolvedOxygenOffset * decay,
+      0,
+      20
+    );
+  }
+
+  // Ammonia offset → direct shift
+  if (adjustments.ammoniaOffset) {
+    predicted.ammonia = clamp(
+      predicted.ammonia + adjustments.ammoniaOffset * decay,
+      0,
+      5
+    );
+  }
+
+  // Nitrate offset → direct shift
+  if (adjustments.nitrateOffset) {
+    predicted.nitrate = clamp(
+      (predicted.nitrate ?? 0) + adjustments.nitrateOffset * decay,
+      0,
+      200
+    );
+  }
+
   // --- Build projected effects ---
   const projectedEffects: Record<string, ProjectedEffect> = {};
   (Object.keys(predicted) as (keyof SimulationState)[]).forEach((key) => {
