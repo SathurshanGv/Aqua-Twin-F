@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-gen_viva_pptx.py — builds docs/AQUA_TWIN_VIVA.pptx (16 slides, 16:9).
+gen_viva_pptx.py — builds docs/AQUA_TWIN_VIVA.pptx (17 slides, 16:9).
 Embeds the model figures from docs/diagrams/models/ (run
 tools/gen_model_plots.py first).
 
@@ -136,7 +136,7 @@ def header(slide, n, title, subtitle=None, owner=None):
     text(slide, Inches(0.6), Inches(7.05), Inches(8), Inches(0.35),
          "Aqua Twin · Smart Aquaculture Digital Twin", size=11, color=GREY)
     text(slide, Inches(11.8), Inches(7.05), Inches(1), Inches(0.35),
-         f"{n} / 16", size=11, color=GREY, align=PP_ALIGN.RIGHT)
+         f"{n} / 17", size=11, color=GREY, align=PP_ALIGN.RIGHT)
 
 
 def callout(slide, x, y, w, h, msg, fill=TEAL, size=17):
@@ -300,20 +300,20 @@ callout(s, Inches(0.7), Inches(5.95), Inches(12.2), Inches(0.75),
         "0.575 is honest, not impressive — n=118, 3-level target. That's why the fallback exists.",
         fill=AMBER, size=15)
 
-# ── 9 · Simulation + What-If ────────────────────────────────────
-s = new(9, "Real-Time Simulation & What-If",
-        "Two sides of the same species layer", owner="Vithusan")
+# ── 9 · Real-time simulation + mud-crab model (Vithusan) ────────
+s = new(9, "Real-Time Simulation & Mud-Crab Model",
+        "The species tank comes alive from real readings", owner="Vithusan")
 for i, (h, body) in enumerate([
     ("REAL-TIME SIMULATION",
-     ["Tank creature reacts to actual readings",
+     ["Tank creature reacts to actual sensor readings",
       "Sinks under low DO · panics under high ammonia",
-      "Climbs walls at wrong pH",
+      "Climbs walls at wrong pH or temperature",
       "All 5 sliders drive behavior: DO, pH, temp, ammonia, turbidity"]),
-    ("WHAT-IF PREDICTION",
-     ["Drag any of 7 parameters: pH, temp, DO, ammonia, turbidity, nitrate, manganese",
-      "Trained station model projects the next pond state",
-      "Species-aware risk + recommendation",
-      "LSTM → RF → rules fallback chain"]),
+    ("TRAINED MUD-CRAB MODEL",
+     ["No public crab time-series existed",
+      "6,705 real rows (Bangladesh + Indonesia) anchor the data",
+      "14,999-row station 4 dataset built and trained",
+      "RF + LSTM — Scylla bands: pH 7–8.4 · DO 4–8 mg/L"]),
 ]):
     x = Inches(0.6) + i * Inches(6.2)
     rect(s, x, Inches(1.7), Inches(5.9), Inches(0.65), TEAL)
@@ -326,8 +326,40 @@ callout(s, Inches(0.6), Inches(5.95), Inches(12.1), Inches(0.75),
         "Trained mud-crab (station 4) RF: R² = 0.92 — the best predictor in the suite",
         fill=GREEN, size=17)
 
-# ── 10 · Honest accuracy ────────────────────────────────────────
-s = new(10, "Honest Accuracy", "Not everything is predictable — and we show it")
+# ── 10 · What-If scenario (Sathurshan) ──────────────────────────
+s = new(10, "What-If Scenario Engine",
+        "\"What if I change this?\" — the model answers before the pond does",
+        owner="Sathurshan")
+flow = [("Pick station", "Murrel · Catla\n· Mud crab"),
+        ("Adjust 7 params", "pH · temp · DO\nammonia · turbidity\nnitrate · manganese"),
+        ("Model predicts", "LSTM → RF → rules\nnext pond state"),
+        ("Risk + plan", "species-aware risk\n+ Gemini action plan")]
+bw, gap = Inches(2.7), Inches(0.45)
+for i, (h, b) in enumerate(flow):
+    x = Inches(0.6) + i * (bw + gap)
+    rect(s, x, Inches(1.75), bw, Inches(0.75), NAVY)
+    text(s, x, Inches(1.75), bw, Inches(0.75), h, size=18, bold=True,
+         color=WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    rect(s, x, Inches(2.5), bw, Inches(1.3), LIGHT)
+    text(s, x, Inches(2.6), bw, Inches(1.2), b, size=15, color=NAVY,
+         align=PP_ALIGN.CENTER)
+    if i < len(flow) - 1:
+        a = s.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, x + bw + Inches(0.07),
+                               Inches(1.97), gap - Inches(0.14), Inches(0.3))
+        a.fill.solid(); a.fill.fore_color.rgb = AQUA; a.line.fill.background()
+bullets(s, Inches(0.7), Inches(4.1), Inches(12), Inches(1.8), [
+    ("Every slider reaches the model — ", "the pond state is adjusted before "
+     "prediction, so each change moves the output"),
+    ("Station-specific — ", "the selected station's trained model runs "
+     "(station 4 uses the mud-crab model)"),
+    ("Never blank — ", "backend down → local simulation keeps the screen working"),
+], size=16, gap=8)
+callout(s, Inches(0.6), Inches(5.95), Inches(12.1), Inches(0.75),
+        "Feeds the Advisor: every scenario result becomes Gemini context",
+        size=17)
+
+# ── 11 · Honest accuracy ────────────────────────────────────────
+s = new(11, "Honest Accuracy", "Not everything is predictable — and we show it")
 picture(s, "station_r2_heatmap.png", Inches(0.4), Inches(1.55), w=Inches(7.9))
 bullets(s, Inches(8.5), Inches(1.8), Inches(4.5), Inches(5), [
     ("Station 4: ", "green across all 6 targets"),
@@ -338,7 +370,7 @@ bullets(s, Inches(8.5), Inches(1.8), Inches(4.5), Inches(5), [
 ], size=15, gap=12)
 
 # ── 11 · Toxic NH3 ──────────────────────────────────────────────
-s = new(11, "Toxic NH₃ — Real-Time Toxicity",
+s = new(12, "Toxic NH₃ — Real-Time Toxicity",
         "One weekly strip test → continuous monitoring", owner="Sathurshan")
 bullets(s, Inches(0.7), Inches(1.7), Inches(7.2), Inches(4.2), [
     ("Chemistry: ", "Emerson 1975 — f = 1 / (1 + 10^(pKa − pH))"),
@@ -358,7 +390,7 @@ text(s, Inches(8.3), Inches(5.4), Inches(4.5), Inches(0.6),
      align=PP_ALIGN.CENTER)
 
 # ── 12 · Mobile app ─────────────────────────────────────────────
-s = new(12, "The Mobile App", "Everything lives in one app — web is just a proxy")
+s = new(13, "The Mobile App", "Everything lives in one app — web is just a proxy")
 screens = [
     ("Dashboard", "Live params · species tank · Toxic NH₃ card · TAN input"),
     ("What-If Lab", "7 sliders → model prediction + AI action plan"),
@@ -376,7 +408,7 @@ for i, (h, b) in enumerate(screens):
          color=NAVY, anchor=MSO_ANCHOR.MIDDLE)
 
 # ── 13 · Deployment ─────────────────────────────────────────────
-s = new(13, "Deployment", "Production, not localhost")
+s = new(14, "Deployment", "Production, not localhost")
 table(s, Inches(0.6), Inches(1.75), Inches(12.1), [
     ["Service", "Platform", "Role"],
     ["aqua-twin-be", "Railway", "Node + Python container · ~285 MB model volume"],
@@ -389,7 +421,7 @@ callout(s, Inches(0.6), Inches(5.0), Inches(12.1), Inches(1.4),
         "model missing → rules   ·   LSTM fails → RF", size=17)
 
 # ── 14 · Who built what ─────────────────────────────────────────
-s = new(14, "Who Built What", "Clear ownership")
+s = new(15, "Who Built What", "Clear ownership")
 team = [
     ("Vithusan", ["Real-time species simulation — tank driven by live readings",
                   "Parameter-change reactions (all sliders)",
@@ -400,7 +432,8 @@ team = [
                   "Sensor-health FSM",
                   "Gateway orchestration + Aquavolt dashboard"]),
     ("Sathurshan", ["Aqua Twin backend + mobile app",
-                    "MongoDB / Socket.IO layer · scenario engine",
+                    "What-If scenario engine",
+                    "MongoDB / Socket.IO layer",
                     "Toxic NH₃ · readiness · Gemini advisor",
                     "Deployment"]),
 ]
@@ -414,7 +447,7 @@ for i, (name, items) in enumerate(team):
             size=15, gap=10)
 
 # ── 15 · Limitations ────────────────────────────────────────────
-s = new(15, "Limitations", "Said before the examiner asks")
+s = new(16, "Limitations", "Said before the examiner asks")
 bullets(s, Inches(0.7), Inches(1.7), Inches(12), Inches(5), [
     ("Virtual DO: ", "118 rows, 3-level target — honest R² 0.575, used only in-envelope"),
     ("Station 1: ", "near-baseline — a stable pond is hard to beat; we report it"),
