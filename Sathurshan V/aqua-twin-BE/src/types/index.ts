@@ -25,6 +25,9 @@ export interface PondState {
   temperature: number;
   dissolvedOxygen: number;
   ammonia?: number;
+  toxicAmmonia?: number;
+  tanMgL?: number;
+  tanTestedAt?: Date;
   nitrite?: number;
   turbidity?: number;
   salinity?: number;
@@ -96,6 +99,7 @@ export interface FarmReadiness {
     temperature: number;
     dissolvedOxygen: number;
     ammonia?: number;
+    toxicAmmonia?: number;
   };
   riskFactors: {
     phRisk: RiskLevel;

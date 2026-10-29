@@ -3,6 +3,7 @@ export interface PondMetrics {
   temperature: number;
   dissolvedOxygen: number;
   ammonia?: number;
+  toxicAmmonia?: number;
   nitrite?: number;
   turbidity?: number;
   salinity?: number;
@@ -70,6 +71,34 @@ function assessAmmoniaRisk(ammonia: number): RiskLevelShort {
   return 'low';
 }
 
+/**
+ * Unionized (toxic) ammonia fraction of total ammonia nitrogen (TAN) —
+ * Emerson et al. (1975) equilibrium chemistry, not a model guess.
+ * Ammonia exists as NH4+ (ionized, low toxicity) <=> NH3 (unionized, the
+ * gill-crossing lethal form). The fraction explodes with pH and temperature:
+ *
+ *   pKa(T) = 0.09018 + 2729.92 / T(K)
+ *   f_NH3  = 1 / (1 + 10^(pKa - pH))
+ *
+ * The same TAN is roughly 4x more toxic at pH 8.5 / 30C than pH 7.0 / 25C.
+ */
+export function unionizedAmmoniaFraction(tempC: number, ph: number): number {
+  const tempK = tempC + 273.15;
+  const pKa = 0.09018 + 2729.92 / tempK;
+  return 1 / (1 + Math.pow(10, pKa - ph));
+}
+
+/** Toxic NH3 mg/L = TAN (from the farmer's test kit) x unionized fraction. */
+export function toxicAmmoniaMgL(tanMgL: number, tempC: number, ph: number): number {
+  return tanMgL * unionizedAmmoniaFraction(tempC, ph);
+}
+
+function assessToxicAmmoniaRisk(nh3MgL: number): RiskLevelShort {
+  if (nh3MgL > 0.05) return 'high';   // chronic-toxicity line for most finfish
+  if (nh3MgL > 0.02) return 'medium'; // sensitive-species caution line
+  return 'low';
+}
+
 function assessTemperatureRisk(temp: number): RiskLevelShort {
   if (temp < 20 || temp > 32) return 'high';
   if (temp < 24 || temp > 30) return 'medium';
@@ -94,7 +123,12 @@ export function calculateRisk(metrics: PondMetrics): RiskFactors {
     oxygenRisk: assessOxygenRisk(metrics.dissolvedOxygen),
     // Risk factors are computed only for params that were actually measured —
     // an absent sensor shouldn't silently score as 'low'.
-    ammoniaRisk: metrics.ammonia !== undefined ? assessAmmoniaRisk(metrics.ammonia) : undefined,
+    // Derived NH3 is preferred — it is the actually-toxic fraction of TAN.
+    ammoniaRisk: metrics.toxicAmmonia !== undefined
+      ? assessToxicAmmoniaRisk(metrics.toxicAmmonia)
+      : metrics.ammonia !== undefined
+        ? assessAmmoniaRisk(metrics.ammonia)
+        : undefined,
     temperatureRisk: assessTemperatureRisk(metrics.temperature),
     turbidityRisk: metrics.turbidity !== undefined ? assessTurbidityRisk(metrics.turbidity) : undefined,
     nitriteRisk: metrics.nitrite !== undefined ? assessNitriteRisk(metrics.nitrite) : undefined,

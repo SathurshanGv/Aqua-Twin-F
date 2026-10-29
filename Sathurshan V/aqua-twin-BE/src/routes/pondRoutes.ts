@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { getPond, getAllPonds, updatePond, getPondHistoryCtrl, getSensorHealthCtrl } from '../controllers/pondController';
-import { getPondProfile, upsertPondProfile } from '../controllers/pondProfileController';
+import { getPondProfile, upsertPondProfile, recordTanTest } from '../controllers/pondProfileController';
 import { authMiddleware } from '../middleware/authMiddleware';
 
 const router = Router();
@@ -15,6 +15,9 @@ router.get('/farms/:farmId/ponds/:pondId/sensor-health/public', getSensorHealthC
 // Per-pond profile (thresholds now, speciesKey later) — dev-public like the rest.
 router.get('/farms/:farmId/ponds/:pondId/profile/public', getPondProfile);
 router.put('/farms/:farmId/ponds/:pondId/profile/public', upsertPondProfile);
+
+// Periodic TAN test input — drives the derived toxic-NH3 estimate.
+router.post('/farms/:farmId/ponds/:pondId/ammonia-test/public', recordTanTest);
 
 router.get('/farms/:farmId/ponds', authMiddleware, getAllPonds);
 router.get('/farms/:farmId/ponds/:pondId', authMiddleware, getPond);

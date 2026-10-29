@@ -5,10 +5,15 @@ import { logger } from '../utils/logger';
 import { enqueueNotification } from './queueService';
 import { emitPondUpdate, emitFarmAlert, emitReadinessUpdate } from './websocketService';
 import { UserModel } from '../models/User';
+import { toxicAmmoniaMgL } from '../utils/calculations';
 
-// Cached pond profiles (thresholds) — avoids a DB hit on every reading.
+// Cached pond profiles (thresholds + TAN test) — avoids a DB hit per reading.
 const PROFILE_CACHE_TTL_MS = 60_000;
-const profileCache = new Map<string, { at: number; thresholds: CriticalThresholds }>();
+const profileCache = new Map<string, {
+  at: number;
+  thresholds: CriticalThresholds;
+  tanTest?: { tanMgL?: number; testedAt?: Date };
+}>();
 
 // Edge-triggered alert state: alert only on transition INTO critical.
 const lastCriticalByPond = new Map<string, boolean>();
@@ -28,22 +33,29 @@ function maybeRecalculateReadiness(farmId: string): void {
     .catch((err) => logger.warn('Readiness auto-recalc failed', err));
 }
 
-async function getThresholds(farmId: string, pondId: string): Promise<CriticalThresholds> {
+async function getProfileConfig(
+  farmId: string,
+  pondId: string
+): Promise<{ thresholds: CriticalThresholds; tanTest?: { tanMgL?: number; testedAt?: Date } }> {
   const key = `${farmId}:${pondId}`;
   const cached = profileCache.get(key);
-  if (cached && Date.now() - cached.at < PROFILE_CACHE_TTL_MS) return cached.thresholds;
+  if (cached && Date.now() - cached.at < PROFILE_CACHE_TTL_MS) {
+    return { thresholds: cached.thresholds, tanTest: cached.tanTest };
+  }
 
   let thresholds = DEFAULT_THRESHOLDS;
+  let tanTest;
   try {
     const profile = await PondProfileModel.findOne({ farmId, pondId }).lean();
     if (profile?.criticalThresholds) {
       thresholds = { ...DEFAULT_THRESHOLDS, ...profile.criticalThresholds };
     }
+    tanTest = profile?.tanTest;
   } catch (err) {
     logger.warn('Pond profile lookup failed, using default thresholds', err);
   }
-  profileCache.set(key, { at: Date.now(), thresholds });
-  return thresholds;
+  profileCache.set(key, { at: Date.now(), thresholds, tanTest });
+  return { thresholds, tanTest };
 }
 
 /** Test/dev helper: drop the cached profile + alert state for a pond. */
@@ -72,6 +84,17 @@ export async function getAllPondStates(farmId: string): Promise<PondState[]> {
 }
 
 export async function updatePondState(state: PondState): Promise<void> {
+  const { thresholds: t, tanTest } = await getProfileConfig(state.farmId, state.pondId);
+
+  // Derived toxic NH3 (Emerson unionized fraction) — only when the farmer's
+  // TAN test exists on the profile. Stored per reading so history records
+  // which TAN value produced this estimate.
+  if (tanTest?.tanMgL !== undefined) {
+    state.toxicAmmonia = Number(toxicAmmoniaMgL(tanTest.tanMgL, state.temperature, state.ph).toFixed(4));
+    state.tanMgL = tanTest.tanMgL;
+    state.tanTestedAt = tanTest.testedAt;
+  }
+
   await PondReadingModel.create({
     pondId: state.pondId,
     farmId: state.farmId,
@@ -80,6 +103,8 @@ export async function updatePondState(state: PondState): Promise<void> {
     ph: state.ph,
     dissolvedOxygen: state.dissolvedOxygen,
     ammonia: state.ammonia,
+    toxicAmmonia: state.toxicAmmonia,
+    tanMgL: state.tanMgL,
     nitrite: state.nitrite,
     turbidity: state.turbidity,
     salinity: state.salinity,
@@ -98,11 +123,13 @@ export async function updatePondState(state: PondState): Promise<void> {
 
   // Critical check against the pond's configured thresholds (generic
   // defaults when no profile exists). Missing params never trigger.
-  const t = await getThresholds(state.farmId, state.pondId);
+  // Toxic NH3 is checked at its own tighter line — it is the fraction of
+  // ammonia that actually harms stock.
   const isCritical =
     state.ph < t.phMin || state.ph > t.phMax ||
     state.dissolvedOxygen < t.doMinMgL ||
     (state.ammonia !== undefined && state.ammonia > t.ammoniaMaxMgL) ||
+    (state.toxicAmmonia !== undefined && state.toxicAmmonia > t.nh3MaxMgL) ||
     state.temperature > t.tempMaxC;
 
   // Edge-trigger: only alert on transition into critical, not every reading.
@@ -117,6 +144,7 @@ export async function updatePondState(state: PondState): Promise<void> {
     temperature: state.temperature,
   };
   if (state.ammonia !== undefined) alertParams.ammonia = state.ammonia;
+  if (state.toxicAmmonia !== undefined) alertParams.toxicAmmonia = state.toxicAmmonia;
 
   // Emit real-time alert to all farm clients
   emitFarmAlert(state.farmId, {
@@ -184,6 +212,8 @@ function mapToPondState(data: Record<string, unknown>): PondState {
     temperature: Number(data.temperature),
     dissolvedOxygen: Number(data.dissolvedOxygen),
     ammonia: opt(data.ammonia),
+    toxicAmmonia: opt(data.toxicAmmonia),
+    tanMgL: opt(data.tanMgL),
     nitrite: opt(data.nitrite),
     turbidity: opt(data.turbidity),
     salinity: opt(data.salinity),

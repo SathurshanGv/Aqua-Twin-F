@@ -14,6 +14,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/AppNavigator';
 import { LiveParameterCard } from '../components/dashboard/LiveParameterCard';
+import { TanTestCard } from '../components/dashboard/TanTestCard';
 import { ParameterChart } from '../components/dashboard/ParameterChart';
 import { RealVsSimulatedToggle } from '../components/dashboard/RealVsSimulatedToggle';
 import { Loading } from '../components/common/Loading';
@@ -365,8 +366,12 @@ export const DashboardScreen: React.FC = () => {
   useEffect(() => {
     const socket = getSocket();
     const onFarmAlert = (alert: { pondId: string; riskLevel: string; params: Record<string, number> }) => {
+      const PARAM_LABELS: Record<string, string> = {
+        ph: 'pH', temperature: 'temp', dissolvedOxygen: 'DO',
+        ammonia: 'TAN', toxicAmmonia: 'Toxic NH₃',
+      };
       const detail = Object.entries(alert.params)
-        .map(([k, v]) => `${k} ${v}`)
+        .map(([k, v]) => `${PARAM_LABELS[k] ?? k} ${v}`)
         .join(', ');
       const msg = `Pond ${alert.pondId}: ${detail}`;
       setFarmAlert(msg);
@@ -507,6 +512,10 @@ export const DashboardScreen: React.FC = () => {
             : 'Live Sensors';
   const statusStyle = isStale ? styles.offlineText : isSimulated ? styles.simulatedText : styles.liveText;
 
+  const tanAgeDays = currentPond?.tanTestedAt
+    ? Math.floor((now - new Date(currentPond.tanTestedAt).getTime()) / 86_400_000)
+    : null;
+
   const parameters = useMemo(
     (): { label: string; param: string; unit: string; value: number | undefined; subLabel?: string }[] => [
       {
@@ -521,11 +530,17 @@ export const DashboardScreen: React.FC = () => {
         label: 'Dissolved O₂', param: 'dissolvedOxygen', unit: 'mg/L', value: currentPond?.dissolvedOxygen,
         subLabel: `≈${doPercent.toFixed(0)}% · optimal >${selectedSpecies.optimalDo}%`,
       },
-      { label: 'Ammonia', param: 'ammonia', unit: 'mg/L', value: currentPond?.ammonia },
+      {
+        label: 'Toxic NH₃', param: 'toxicAmmonia', unit: 'mg/L', value: currentPond?.toxicAmmonia,
+        subLabel: currentPond?.tanMgL !== undefined
+          ? `from TAN ${currentPond.tanMgL} · tested ${tanAgeDays ?? '?'}d ago`
+          : 'log a weekly test below',
+      },
+      { label: 'Ammonia (TAN)', param: 'ammonia', unit: 'mg/L', value: currentPond?.ammonia },
       { label: 'Nitrite', param: 'nitrite', unit: 'mg/L', value: currentPond?.nitrite },
       { label: 'Turbidity', param: 'turbidity', unit: 'NTU', value: currentPond?.turbidity },
     ],
-    [currentPond, selectedSpecies, doPercent]
+    [currentPond, selectedSpecies, doPercent, tanAgeDays]
   );
 
   if (loading && !currentPond) {
@@ -656,6 +671,7 @@ export const DashboardScreen: React.FC = () => {
               />
             ))}
           </View>
+          <TanTestCard farmId={FARM_ID} pondId={POND_ID} />
         </View>
 
         {/* Charts */}

@@ -29,6 +29,13 @@ export const ParameterThresholds: Record<string, Range> = {
     warning: [0, 0.5],
     high: [0, 2.0],
   },
+  // Unionized NH3 (derived from TAN) — much tighter than the TAN-scale band:
+  // 0.02 sensitive-species caution, 0.05 chronic-toxicity line, 0.1 acute.
+  toxicAmmonia: {
+    good: [0, 0.02],
+    warning: [0, 0.05],
+    high: [0, 0.1],
+  },
   nitrite: {
     good: [0, 0.1],
     warning: [0, 0.3],
@@ -98,6 +105,7 @@ export function getParameterAdvice(parameter: string, value: number): string {
     temperature: 'Shade pond or increase water flow. Temperature is extreme.',
     dissolvedOxygen: 'Turn on aerators immediately. Oxygen is too low.',
     ammonia: 'Stop feeding. Do a partial water change. Ammonia is toxic.',
+    toxicAmmonia: 'Toxic ammonia rising — reduce feeding and do a partial water change. High pH/heat makes it worse.',
     nitrate: 'Reduce feeding and improve filtration.',
     turbidity: 'Check for algae bloom or suspended solids.',
   };

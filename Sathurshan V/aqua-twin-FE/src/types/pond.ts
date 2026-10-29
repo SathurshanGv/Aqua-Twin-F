@@ -19,6 +19,9 @@ export interface PondState {
   ph: number;
   dissolvedOxygen: number;
   ammonia?: number;
+  toxicAmmonia?: number;
+  tanMgL?: number;
+  tanTestedAt?: string;
   turbidity?: number;
   nitrite?: number;
   nitrate?: number;

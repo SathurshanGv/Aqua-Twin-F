@@ -140,7 +140,7 @@ async function getRecentHistory(farmId: string, pondId: string): Promise<string[
   const history = await getPondHistory(farmId, pondId, 5);
   return history.map((h) => {
     const date = h.timestamp.toISOString();
-    return `${date} | pH:${h.ph} DO:${h.dissolvedOxygen} NH3:${h.ammonia ?? 'n/a'} Temp:${h.temperature}`;
+    return `${date} | pH:${h.ph} DO:${h.dissolvedOxygen} NH3:${h.toxicAmmonia ?? h.ammonia ?? 'n/a'} Temp:${h.temperature}`;
   });
 }
 

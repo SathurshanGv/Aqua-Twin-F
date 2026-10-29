@@ -12,6 +12,7 @@ const FarmReadinessSchema = new Schema<FarmReadinessDocument>(
       temperature: { type: Number, required: true },
       dissolvedOxygen: { type: Number, required: true },
       ammonia: { type: Number },
+      toxicAmmonia: { type: Number },
     },
     riskFactors: {
       phRisk: { type: String, enum: ['low', 'medium', 'high', 'critical'], required: true },

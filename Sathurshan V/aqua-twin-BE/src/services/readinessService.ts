@@ -75,6 +75,7 @@ export async function calculateAndStoreReadiness(farmId: string): Promise<FarmRe
       temperature: aggregated.temperature,
       dissolvedOxygen: aggregated.dissolvedOxygen,
       ammonia: aggregated.ammonia,
+      toxicAmmonia: aggregated.toxicAmmonia,
     },
     riskFactors: {
       phRisk: risk.phRisk,
@@ -125,11 +126,15 @@ function scoreWaterQuality(metrics: PondState, species: SpeciesProfile): number 
     turbidity: { min: 10, max: 80 },
     nitrite: { min: 0, max: 0.3 },
   };
+  // Derived toxic NH3 takes the ammonia slot when present — scored against
+  // an NH3-scale band (the TAN band would let a dangerous fraction pass).
+  const ammoniaValue = metrics.toxicAmmonia ?? metrics.ammonia;
+  if (metrics.toxicAmmonia !== undefined) bands.ammonia = { min: 0, max: 0.05 };
   let total = 0;
   let weight = 0;
   const pairs: [keyof typeof bands, number | undefined, number][] = [
     ['dissolvedOxygen', metrics.dissolvedOxygen, PARAM_WEIGHTS.dissolvedOxygen],
-    ['ammonia', metrics.ammonia, PARAM_WEIGHTS.ammonia],
+    ['ammonia', ammoniaValue, PARAM_WEIGHTS.ammonia],
     ['ph', metrics.ph, PARAM_WEIGHTS.ph],
     ['temperature', metrics.temperature, PARAM_WEIGHTS.temperature],
     ['turbidity', metrics.turbidity, PARAM_WEIGHTS.turbidity],
@@ -186,7 +191,11 @@ function buildChecklist(
   components: FarmReadiness['components'] & Record<string, number>,
   farmId: string,
   ponds: PondState[],
-  profile: { speciesKey?: string; criticalThresholds?: Record<string, number> } | null
+  profile: {
+    speciesKey?: string;
+    criticalThresholds?: Record<string, number>;
+    tanTest?: { tanMgL?: number; testedAt?: Date };
+  } | null
 ): NonNullable<FarmReadiness['checklist']> {
   const newestMs = Math.max(...ponds.map((p) => new Date(p.timestamp).getTime()));
   const ageMin = Math.round((Date.now() - newestMs) / 60000);
@@ -204,6 +213,7 @@ function buildChecklist(
     { id: 'thresholds_set', label: 'Thresholds configured', passed: !!tuned, detail: tuned ? 'custom' : 'defaults' },
     { id: 'water_safe', label: 'Water in range', passed: components.waterQuality >= 80, detail: `${components.waterQuality}/100` },
     { id: 'readings_stable', label: 'Readings stable', passed: components.stability >= 70, detail: `${components.stability}/100` },
+    { id: 'ammonia_tested', label: 'Ammonia test recorded', passed: !!profile?.tanTest?.tanMgL, detail: profile?.tanTest?.tanMgL !== undefined ? `TAN ${profile.tanTest.tanMgL} mg/L` : 'weekly test needed' },
   ];
 }
 
@@ -225,6 +235,7 @@ function aggregatePondMetrics(ponds: PondState[]): PondState {
     temperature: avg(ponds.map((p) => p.temperature)) as number,
     dissolvedOxygen: avg(ponds.map((p) => p.dissolvedOxygen)) as number,
     ammonia: avg(ponds.map((p) => p.ammonia)),
+    toxicAmmonia: avg(ponds.map((p) => p.toxicAmmonia)),
     nitrite: avg(ponds.map((p) => p.nitrite)),
     turbidity: avg(ponds.map((p) => p.turbidity)),
   };
@@ -239,7 +250,9 @@ function buildTrendData(history: PondState[]): TrendData {
   return {
     ph: sorted.map((p) => p.ph),
     dissolvedOxygen: sorted.map((p) => p.dissolvedOxygen),
-    ammonia: defined(sorted.map((p) => p.ammonia)),
+    // NH3 varies with live pH/temp so it carries a real trend signal;
+    // TAN readings only change when the farmer retests.
+    ammonia: defined(sorted.map((p) => p.toxicAmmonia ?? p.ammonia)),
     temperature: sorted.map((p) => p.temperature),
     turbidity: defined(sorted.map((p) => p.turbidity)),
   };

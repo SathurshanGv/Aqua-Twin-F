@@ -10,6 +10,10 @@ export interface PondProfile {
     feedingTimesPerDay?: number;
     feedType?: string;
   };
+  tanTest?: {
+    tanMgL?: number;
+    testedAt?: string;
+  };
   criticalThresholds?: {
     phMin?: number;
     phMax?: number;
@@ -35,5 +39,19 @@ export async function updatePondSpecies(
   const { data } = await api.put(`/farms/${farmId}/ponds/${pondId}/profile/public`, {
     speciesKey,
   });
+  return data.data ?? null;
+}
+
+/** Record the farmer's periodic TAN test — drives the derived toxic-NH3 estimate. */
+export async function recordTanTest(
+  farmId: string,
+  pondId: string,
+  tanMgL: number,
+  testedAt?: string
+): Promise<PondProfile | null> {
+  const { data } = await api.post(
+    `/farms/${farmId}/ponds/${pondId}/ammonia-test/public`,
+    { tanMgL, testedAt }
+  );
   return data.data ?? null;
 }

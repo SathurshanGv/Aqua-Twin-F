@@ -9,6 +9,8 @@ export interface PondReadingDocument extends Document {
   ph: number;
   dissolvedOxygen: number;
   ammonia?: number;
+  toxicAmmonia?: number;
+  tanMgL?: number;
   nitrite?: number;
   turbidity?: number;
   salinity?: number;
@@ -35,6 +37,10 @@ const PondReadingSchema = new Schema<PondReadingDocument>(
     dissolvedOxygen: { type: Number, required: true },
     // Optional — stored only when a real sensor supplies them; never defaulted.
     ammonia: { type: Number },
+    // Derived (Emerson unionized fraction) when a TAN test exists on the
+    // pond profile; tanMgL records which TAN value produced this NH3.
+    toxicAmmonia: { type: Number },
+    tanMgL: { type: Number },
     nitrite: { type: Number },
     turbidity: { type: Number },
     salinity: { type: Number },

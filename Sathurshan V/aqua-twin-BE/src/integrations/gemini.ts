@@ -110,7 +110,7 @@ Current pond state:
 - pH: ${pondState.ph}
 - Temperature: ${pondState.temperature}°C
 - Dissolved Oxygen: ${pondState.dissolvedOxygen} mg/L
-- Ammonia: ${pondState.ammonia} mg/L
+- Ammonia: ${pondState.ammonia} mg/L${pondState.toxicAmmonia !== undefined ? `\n- Toxic NH3 (unionized, derived from TAN ${pondState.tanMgL} mg/L test): ${pondState.toxicAmmonia} mg/L` : ''}
 - Nitrite: ${pondState.nitrite} mg/L
 - Turbidity: ${pondState.turbidity} NTU
 Risk level: ${riskLevel}
@@ -163,7 +163,7 @@ Current pond state (before scenario):
 - pH: ${pondState.ph}
 - Temperature: ${pondState.temperature}°C
 - Dissolved Oxygen: ${pondState.dissolvedOxygen} mg/L
-- Ammonia: ${pondState.ammonia} mg/L
+- Ammonia: ${pondState.ammonia} mg/L${pondState.toxicAmmonia !== undefined ? `\n- Toxic NH3 (unionized, derived from TAN ${pondState.tanMgL} mg/L test): ${pondState.toxicAmmonia} mg/L` : ''}
 - Turbidity: ${pondState.turbidity} NTU
 
 Scenario applied: ${scenarioPlan.adjustments} — projected over ${scenarioPlan.durationHours} hours.

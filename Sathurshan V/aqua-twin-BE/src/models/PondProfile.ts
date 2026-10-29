@@ -11,6 +11,7 @@ export interface CriticalThresholds {
   phMax: number;
   doMinMgL: number;
   ammoniaMaxMgL: number;
+  nh3MaxMgL: number;
   tempMaxC: number;
 }
 
@@ -24,6 +25,10 @@ export interface PondProfileDocument extends Document {
     feedingTimesPerDay?: number;
     feedType?: string;
   };
+  tanTest?: {
+    tanMgL?: number;
+    testedAt?: Date;
+  };
   criticalThresholds: CriticalThresholds;
 }
 
@@ -32,6 +37,7 @@ const DEFAULT_THRESHOLDS: CriticalThresholds = {
   phMax: 9,
   doMinMgL: 3,
   ammoniaMaxMgL: 1,
+  nh3MaxMgL: 0.05,
   tempMaxC: 35,
 };
 
@@ -46,11 +52,18 @@ const PondProfileSchema = new Schema<PondProfileDocument>(
       feedingTimesPerDay: { type: Number },
       feedType: { type: String },
     },
+    // Farmer's periodic TAN test (kit/lab) — the basis for derived toxic
+    // NH3 on each subsequent reading until the next test.
+    tanTest: {
+      tanMgL: { type: Number },
+      testedAt: { type: Date },
+    },
     criticalThresholds: {
       phMin: { type: Number, default: DEFAULT_THRESHOLDS.phMin },
       phMax: { type: Number, default: DEFAULT_THRESHOLDS.phMax },
       doMinMgL: { type: Number, default: DEFAULT_THRESHOLDS.doMinMgL },
       ammoniaMaxMgL: { type: Number, default: DEFAULT_THRESHOLDS.ammoniaMaxMgL },
+      nh3MaxMgL: { type: Number, default: DEFAULT_THRESHOLDS.nh3MaxMgL },
       tempMaxC: { type: Number, default: DEFAULT_THRESHOLDS.tempMaxC },
     },
   },
