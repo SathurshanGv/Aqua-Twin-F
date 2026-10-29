@@ -11,6 +11,12 @@ export interface SpeciesConfig {
   criticalDo: number;
   tempRange: [number, number];
   phRange: [number, number];
+  // TAN-scale ammonia bands (mg/L) and turbidity bands (NTU) — same
+  // station-data thresholds used by the trained models.
+  optimalAmmonia: number;
+  criticalAmmonia: number;
+  turbidityRange: [number, number];
+  criticalTurbidity: number;
   healthyPosition: 'top' | 'top-mid' | 'mid' | 'lower-mid' | 'bottom' | 'deep-bottom';
   emoji: string;
 }
@@ -55,6 +61,10 @@ export const SPECIES: SpeciesConfig[] = [
     criticalDo: 35,
     tempRange: [24.0, 32.0],
     phRange: [6.5, 8.0],
+    optimalAmmonia: 0.5,
+    criticalAmmonia: 1.0,
+    turbidityRange: [10, 80],
+    criticalTurbidity: 160,
     healthyPosition: 'lower-mid',
     emoji: '🐟',
   },
@@ -68,8 +78,12 @@ export const SPECIES: SpeciesConfig[] = [
     criticalDo: 50,
     tempRange: [25.0, 32.0],
     phRange: [7.0, 8.5],
+    optimalAmmonia: 0.3,
+    criticalAmmonia: 0.8,
+    turbidityRange: [10, 70],
+    criticalTurbidity: 140,
     healthyPosition: 'top',
-    emoji: '�',
+    emoji: '🐠',
   },
   {
     id: 'multispecies',
@@ -80,6 +94,10 @@ export const SPECIES: SpeciesConfig[] = [
     criticalDo: 45,
     tempRange: [24.0, 31.0],
     phRange: [6.5, 8.5],
+    optimalAmmonia: 0.4,
+    criticalAmmonia: 0.9,
+    turbidityRange: [10, 80],
+    criticalTurbidity: 160,
     healthyPosition: 'mid',
     emoji: '🐟',
   },
@@ -92,6 +110,10 @@ export const SPECIES: SpeciesConfig[] = [
     criticalDo: 40,
     tempRange: [28.0, 31.0],
     phRange: [7.5, 8.5],
+    optimalAmmonia: 0.4,
+    criticalAmmonia: 0.8,
+    turbidityRange: [10, 80],
+    criticalTurbidity: 160,
     healthyPosition: 'deep-bottom',
     emoji: '🦀',
   },
@@ -105,14 +127,25 @@ export function classifyBehavior(
   predictedDo: number,
   temperature: number,
   pH: number,
+  ammonia?: number,
+  turbidity?: number,
 ): BehaviorState {
-  if (predictedDo < species.criticalDo) return 2;
+  // Critical: any single lethal driver — suffocation, acute ammonia, or
+  // water so turbid the animal can't function.
+  if (
+    predictedDo < species.criticalDo ||
+    (ammonia !== undefined && ammonia > species.criticalAmmonia) ||
+    (turbidity !== undefined && turbidity > species.criticalTurbidity)
+  ) return 2;
   if (
     predictedDo < species.optimalDo ||
     temperature < species.tempRange[0] ||
     temperature > species.tempRange[1] ||
     pH < species.phRange[0] ||
-    pH > species.phRange[1]
+    pH > species.phRange[1] ||
+    (ammonia !== undefined && ammonia > species.optimalAmmonia) ||
+    (turbidity !== undefined &&
+      (turbidity < species.turbidityRange[0] || turbidity > species.turbidityRange[1]))
   ) return 1;
   return 0;
 }

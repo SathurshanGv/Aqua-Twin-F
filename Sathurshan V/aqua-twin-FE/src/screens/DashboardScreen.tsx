@@ -439,7 +439,9 @@ export const DashboardScreen: React.FC = () => {
       selectedSpecies,
       doPct,
       currentPond.temperature ?? 0,
-      currentPond.ph ?? 7
+      currentPond.ph ?? 7,
+      currentPond.ammonia,
+      currentPond.turbidity
     );
   }, [currentPond, selectedSpecies]);
 

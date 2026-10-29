@@ -240,7 +240,7 @@ export const SimulationLabScreen: React.FC = () => {
   // Tank reacts instantly to slider state — the "simulation" the web version
   // had: drag params → creature migrates/stresses via the rule classifier.
   const doPct = doMgLToPercent(sim.dissolvedOxygen, sim.temperature);
-  const behavior = classifyBehavior(species, doPct, sim.temperature, sim.ph);
+  const behavior = classifyBehavior(species, doPct, sim.temperature, sim.ph, sim.ammonia, sim.turbidity);
   const behaviorInfo = BEHAVIOR_COLORS[behavior];
 
   const setParam = (key: keyof SimState) => (v: number) =>
