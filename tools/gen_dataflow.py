@@ -37,13 +37,11 @@ ax.text(0.5, 0.948, 'Every arrow carries the payload that crosses the wire',
 
 # ═══ TOP ROW: sources → transports → gateway → validator → verdicts ═══
 box(ax, 0.02, 0.80, 0.13, 0.11, 'ESP32\npH + DS18B20\nmedian-of-5\nfault detect', C_VIT)
-box(ax, 0.02, 0.65, 0.13, 0.10, 'aqua-sim (Vercel)\ndiurnal walk\nheartbeat feed', '#38BDF8')
-
 box(ax, 0.20, 0.83, 0.13, 0.08, 'ThingSpeak\nMQTT + REST\nch.3497183', C_VIT)
 box(ax, 0.20, 0.71, 0.13, 0.08, 'Upstash Redis', C_VIT)
 arrow(ax, 0.15, 0.87, 0.20, 0.87, color=C_VIT, label='field1=pH field2=temp', lx=0.265, ly=0.895, fs=6.5)
 arrow(ax, 0.15, 0.84, 0.20, 0.75, color=C_VIT, label='{ph,temp,ts}', lx=0.16, ly=0.815, fs=6.5)
-arrow(ax, 0.15, 0.68, 0.20, 0.73, color='#38BDF8', label='synthetic', lx=0.152, ly=0.70, fs=6.5)
+arrow(ax, 0.15, 0.73, 0.20, 0.75, color=C_VIT, label='REST RPUSH', lx=0.152, ly=0.78, fs=6.5)
 
 box(ax, 0.38, 0.72, 0.14, 0.16, 'Aquavolt gateway\nserver.js\nREST poller +\nRedis consumer\nheartbeat inject', C_NIT)
 arrow(ax, 0.33, 0.85, 0.38, 0.83, color=C_VIT)

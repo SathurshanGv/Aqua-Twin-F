@@ -100,7 +100,7 @@ def shared_intro(doc):
     pic(doc, 'pipeline.png', caption='End-to-end architecture. Interval 1 produces data, Interval 2 filters and scores it, Interval 3 stores, predicts and presents it.')
     table(doc,
           ['Interval', 'Owner', 'Responsibility', 'Key artifacts'],
-          [['1 · Data production', 'Vithusan J', 'Sense, clean at source, publish', 'ESP32 firmware, ThingSpeak MQTT, Upstash Redis, aqua-sim, predict.py'],
+          [['1 · Data production', 'Vithusan J', 'Sense, clean at source, publish', 'ESP32 firmware, ThingSpeak MQTT, Upstash Redis, predict.py'],
            ['2 · Filtering & quality', 'Nithusan', 'Validate, flag, health-score, forward', 'validateReading.js, sensor-health FSM, simSensor.js, server.js, Aquavolt dashboard'],
            ['3 · Digital twin', 'Sathurshan V', 'Store, predict, advise, present', 'aqua-twin-BE, Expo app, scenario engine, Gemini, readiness']])
 
@@ -148,13 +148,7 @@ def build_vithusan():
          'still accumulates, and vice versa. That redundancy is a design decision, not an accident.',
          italic=True)
 
-    h2(doc, '2.3 aqua-sim — the substitute sensor')
-    para(doc, 'A serverless Vercel service generating the same {pH, temp} shape the ESP32 emits. '
-         'It keeps the whole downstream pipeline exercised when the hardware is offline — the '
-         'same validate→predict→sync funnel runs on sim readings marked synthetic, so demos and '
-         'testing never depend on a powered pond.')
-
-    h2(doc, '2.4 The virtual DO sensor — my trained model')
+    h2(doc, '2.3 The virtual DO sensor — my trained model')
     para(doc, 'The pond has no physical dissolved-oxygen probe — DO probes are expensive and '
          'maintenance-heavy. predict.py is a trained model mapping pH + temperature → predicted '
          'DO % saturation. It runs on every accepted reading and produces the dissolvedOxygen '
@@ -164,7 +158,7 @@ def build_vithusan():
         ('The tropical retrain', 'the original model was trained on cold-water data and predicted implausible values at 30°C. Validation statistics from Nithusan\u2019s gateway exposed the bias; I jointly retrained on tropical ranges with Sathurshan (train_tropical_models.py).'),
     ])
 
-    h2(doc, '2.5 Integration seams — what my stage hands off')
+    h2(doc, '2.4 Integration seams — what my stage hands off')
     table(doc, ['Output', 'Format', 'Consumed by'],
           [['ThingSpeak fields 1/2', 'pH, temp via MQTT + REST', 'Nithusan\u2019s poller'],
            ['Upstash payload', 'pH, temp, timestamp', 'Nithusan\u2019s Redis consumer'],
@@ -176,7 +170,7 @@ def build_vithusan():
         'I produce trustworthy data — filtered at the sensor, dual-published to independent transports.',
         'I gave the system a dissolved-oxygen sensor it physically lacks, via a model I trained.',
         'My fault signatures (-127/85) are what let the gateway distinguish hardware faults from water events.',
-        'If hardware dies, aqua-sim keeps the pipeline honest — sim readings are tagged, never masquerade as real.',
+        'If hardware dies, the gateway fallback keeps the pipeline honest — sim readings are tagged, never masquerade as real.',
     ])
     shared_models(doc, 'vithusan')
     doc.save(os.path.join(THESIS, 'Thesis_Vithusan_J.docx'))
