@@ -9,10 +9,12 @@ This raises the research question: \textit{Can we infer the missing critical par
 We present \textbf{AquaTwin}, a complete digital twin platform that integrates hardware, machine learning, and cloud services into a farmer-facing advisory system. The main contributions include:
 
 \begin{enumerate}
-    \item A sub-\$20 ESP32 edge device collecting temperature and pH, publishing telemetry via MQTT, with a virtual DO regressor that infers O$_2$ saturation from these two proxies.
-    \item A digital twin backend (Node.js/Express/TypeScript) with Firebase authentication, MongoDB persistence, a Python ML bridge, and a Google Gemini AI advisor.
-    \item Per-station species-aware prediction models (LSTM + Random Forest) trained on 74,759 real IoT records from three freshwater pond stations, providing predictive alerts 6--24 hours in advance.
-    \item A what-if scenario simulation engine with five pre-built templates and a graceful LSTM $\to$ RF $\to$ rules cascade, plus farm readiness scoring with species-specific risk thresholds for six fish species.
+    \item A sub-\$20 ESP32 edge device collecting temperature and pH, publishing telemetry via dual transport (ThingSpeak archive + low-latency queue), with a virtual DO regressor that infers O$_2$ saturation from these two proxies.
+    \item A validation gateway that scores every incoming reading: nine rule-based checks plus a per-station \emph{Gate-10} machine-learning realism classifier (95.4--98.4\% accuracy on synthetic fault shapes), backed by a sensor-health finite-state machine that surfaces probe faults to the farmer.
+    \item A digital twin backend (Node.js/Express/TypeScript) with MongoDB persistence, Socket.io real-time updates, a Python ML bridge, and a Google Gemini AI advisor.
+    \item Per-station species-aware prediction models (LSTM + Random Forest) trained on real IoT records for murrel, catla, and mud crab (\textit{Scylla} spp.) stations---the mud-crab dataset being self-constructed from 6,705 external real-water-quality rows, since no public crab time-series exists.
+    \item A what-if scenario engine in which all seven water-chemistry offsets reach the model input (parameter-perturbed inference over an LSTM $\to$ RF $\to$ rules cascade), a real-time species-behavior tank simulation driven by live readings, and farm readiness scoring.
+    \item Derived toxic unionized ammonia (NH$_3$) monitoring via Emerson equilibrium chemistry from a weekly TAN test plus live pH and temperature.
     \item A multilingual mobile application (Sinhala, Tamil, English) with SMS alerts for farmers in rural areas.
 \end{enumerate}
 

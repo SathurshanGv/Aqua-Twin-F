@@ -2,27 +2,26 @@
 
 \subsection{Scenario Validation}
 
-The five pre-built scenario templates were evaluated using the scenario predictor with Station 1 (murrel) as the base state (Table~\ref{tab:scenario_results}). The RF model was used for all predictions (LSTM unavailable due to Keras version incompatibility at inference time).
+Live scenario calls were issued against the deployed backend with Station 4 (mud crab) as the base state ($T$=27$^\circ$C, pH=7.6, DO=7.0, ammonia=0.08, turbidity=25, nitrate=2.0, manganese=0.5), served by the station's LSTM (Table~\ref{tab:scenario_results}). Each direct offset measurably moves the predicted state---confirming the corrected parameter-perturbed inference path, in which the adjustments modify the input vector before the model runs rather than being applied only in the rules fallback.
 
 \begin{table}[!t]
-\caption{Scenario Validation Results (Station 1, Murrel)}
+\caption{Scenario Validation Results (Station 4, Mud Crab --- live)}
 \label{tab:scenario_results}
 \centering
 \small
-\begin{tabular}{@{}p{1.5cm}p{0.6cm}p{0.6cm}p{0.6cm}p{0.6cm}p{0.6cm}p{0.6cm}@{}}
+\begin{tabular}{@{}p{1.9cm}p{0.7cm}p{0.7cm}p{0.7cm}p{0.7cm}p{0.7cm}p{0.6cm}@{}}
 \toprule
-\textbf{Scenario} & \textbf{DO} & \textbf{Amm.} & \textbf{pH} & \textbf{Temp} & \textbf{Risk} & \textbf{Conf.} \\
+\textbf{Adjustment} & \textbf{DO} & \textbf{Amm.} & \textbf{pH} & \textbf{Temp} & \textbf{Turb.} & \textbf{Nitr.} \\
 \midrule
-Feed +20\% & 10.5 & 0.07 & 6.84 & 26.2 & High & 0.82 \\
-Aer. fail & 10.5 & 0.07 & 6.84 & 26.2 & High & 0.82 \\
-Overstock & 10.5 & 0.07 & 6.84 & 26.2 & High & 0.82 \\
-Cold snap & 10.5 & 0.07 & 6.84 & 26.2 & High & 0.82 \\
-Algae & 10.5 & 0.07 & 6.84 & 26.2 & High & 0.82 \\
+Baseline            & 6.91 & 0.094 & 7.58 & 27.3 & 25.3 & 1.97 \\
+Ammonia +0.8        & 7.26 & 0.106 & 7.61 & 28.4 & 21.7 & 1.38 \\
+Turb.$+$80, nitr.$+$40, mang.$+$2 & 6.83 & 0.135 & 7.61 & 27.5 & 55.3 & 2.44 \\
+Temp $-$3           & 7.34 & 0.085 & 7.51 & 24.3 & 25.7 & 2.12 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-An important observation is that the RF-based predictions return the same state regardless of adjustments, because the RF model predicts the next reading from current state and lag features---it does not incorporate operational adjustments as input. The adjustments are only applied in the rules fallback path. This is an architectural limitation: the ML models are trained for next-step prediction, not what-if simulation. The risk level was consistently ``high'' because the base state's pH (6.84) falls outside the murrel's optimal range. An ablation study comparing the ML path versus rules-only path confirmed both produce identical predictions with negligible latency difference ($\sim$0.4s), validating the cascade's graceful degradation.
+An earlier version of the predictor returned the same state regardless of adjustments---the model predicted the next reading from raw state and lag features and never consumed the offsets, producing identical outputs for every scenario. The current implementation perturbs all seven chemistry parameters (plus operational deltas for feeding, aeration, and stocking density) before inference, so each slider produces a distinct projected state. An ablation comparing the ML path versus rules-only path shows consistent response direction with negligible latency difference for rules ($\sim$0.4s), validating the cascade's graceful degradation.
 
 \subsection{System Benchmarks}
 

@@ -2,11 +2,11 @@
 
 \subsection{Research Approach}
 
-This study follows a Design Science Research (DSR) approach, designing, developing, and evaluating a practical technological solution for environmental risk management in IMTA farms using real IoT data from three freshwater pond stations.
+This study follows a Design Science Research (DSR) approach, designing, developing, and evaluating a practical technological solution for environmental risk management in IMTA farms using real IoT data from freshwater pond stations and an external mud-crab water-quality dataset.
 
 \subsection{System Architecture}
 
-The AquaTwin platform follows a four-stage edge-to-cloud pipeline (Fig.~\ref{fig:architecture}). The ESP32 edge device collects temperature and pH and publishes them via MQTT to ThingSpeak. The ML engine infers DO and predicts future water quality states. The backend (Node.js/Express/TypeScript) orchestrates authentication (Firebase), data persistence (MongoDB), scenario simulation, and AI advisory (Google Gemini 1.5 Flash). Real-time updates are delivered via Socket.io with Redis. The React Native frontend provides visualization and farmer interaction with multilingual support. The technology stack spans ESP32 (edge), MQTT/ThingSpeak (transport), Node.js/Express/TypeScript (backend), MongoDB/Firebase (data), Python/scikit-learn/TensorFlow (ML bridge), and React Native/NativeWind (frontend).
+The AquaTwin platform follows an edge-to-cloud pipeline (Fig.~\ref{fig:architecture}) with an explicit quality-gate stage. The ESP32 edge device collects temperature and pH and publishes them through two transports: MQTT to ThingSpeak, which serves as the historical archive, and a low-latency key-value queue, which feeds the live path. Readings then enter the \emph{Aquavolt validation gateway}, where nine rule gates plus a machine-learning realism classifier decide accept/flag/reject verdicts before any data is trusted; the same gateway estimates virtual dissolved oxygen and substitutes tagged synthetic readings when hardware is unavailable. Accepted readings are forwarded to the digital-twin backend (Node.js/Express/TypeScript), which persists them in MongoDB, derives additional chemistry parameters, serves prediction endpoints through a Python ML bridge, calls Google Gemini for advisory text, and pushes updates over Socket.io. The React Native/Expo mobile app is the primary interface; a static web export proxies to the same backends. The technology stack spans ESP32 (edge), MQTT/ThingSpeak and Redis (transport), Node.js/Express/TypeScript (backend), MongoDB (data), Python/scikit-learn/TensorFlow (ML), and React Native/NativeWind (frontend).
 
 \begin{figure}[!t]
 \centering
@@ -42,19 +42,20 @@ The AquaTwin platform follows a four-stage edge-to-cloud pipeline (Fig.~\ref{fig
 
 \subsection{Data Sources}
 
-Three datasets were used (Table~\ref{tab:datasets}): (i) a Norwegian RAS dataset for virtual DO sensor development, (ii) IoT data from three freshwater pond stations in Guntur, India for per-station modeling, and (iii) live ESP32 telemetry for inference input.
+Four datasets were used (Table~\ref{tab:datasets}): (i) a Norwegian RAS dataset for virtual DO sensor development, (ii) IoT data from freshwater pond stations in Guntur, India for per-station modeling, (iii) an external mud-crab water-quality dataset assembled from Bangladesh and Indonesia pond records, and (iv) live ESP32 telemetry for inference input.
 
 \begin{table}[!t]
 \caption{Summary of Datasets Used in This Work}
 \label{tab:datasets}
 \centering
 \small
-\begin{tabular}{@{}p{1.6cm}p{2.2cm}p{1.0cm}p{1.6cm}@{}}
+\begin{tabular}{@{}p{1.8cm}p{2.2cm}p{1.0cm}p{1.6cm}@{}}
 \toprule
 \textbf{Dataset} & \textbf{Source} & \textbf{Records} & \textbf{Purpose} \\
 \midrule
 Norwegian RAS & Mendeley \cite{dronen2023} & 470 & Virtual DO sensor \\
-Pondsdata & Guntur, India & 74,759 & Station models \\
+Pondsdata & Guntur, India & 74,759 & Stations 1--2 models \\
+Mud-crab water quality & Bangladesh + Indonesia & 6,705 & Station 4 anchors \\
 ESP32 telemetry & Prototype device & Live & Inference input \\
 \bottomrule
 \end{tabular}
@@ -86,6 +87,12 @@ pH sensor & PH-4502C & $\sim$\$15 & Analog, GPIO 35 \\
 \end{tabular}
 \end{table}
 
+\subsection{Validation Gateway: Rule Gates and ML Realism}
+
+Before any reading is trusted, it passes a ten-stage verification pipeline in the Aquavolt gateway (\texttt{validateReading.js} + \texttt{realism\_checker.py}). Nine deterministic gates check, in order: non-numeric values, hardware fault signatures (DS18B20 $-127$/$85.0$), hard sensor ranges (pH 4--10, $T$ 15--40$^\circ$C), feed staleness ($>$2 min), step size versus the last accepted reading ($\Delta$pH $>$ 0.5, $\Delta T > 2.0$), stuck-sensor repetition, soft warning bands, night-time pH anomalies, and divergence from a rolling median baseline of five accepted readings. Hard failures reject the reading; soft failures keep it but tag it \texttt{low\_confidence}.
+
+Gate~10 is a per-station \texttt{RandomForestClassifier} (200 trees) trained on real pond dynamics plus six injected fault shapes (out-of-range, spike, stuck, divergence, species mismatch, noise). It scores a five-feature vector $[\text{pH}, T, \text{hour}, \Delta\text{pH}, \Delta T]$ using the previous accepted reading as the delta baseline---the model therefore judges \emph{plausibility of movement}, not absolute levels. Species routing maps murrel $\to$ station1, catla $\to$ station2, mud crab $\to$ station4, and unmapped species to a composite default; any model-loading failure returns \texttt{null} and the gate is skipped rather than blocking the pipeline. A sensor-health finite-state machine ($\text{ok} \to \text{degraded} \to \text{offline}$, rolling-20-verdict window plus staleness) escalates repeated failures into an explicit probe-fault state shown on dashboards.
+
 \subsection{Virtual DO Sensor}
 
 Four CSV files from a Norwegian RAS \cite{dronen2023} were combined (470 rows). O$_2$ was missing in 352 of 470 rows (sensor not deployed during cycles 2--4), classified as Missing Not At Random. After filtering for complete (Temperature, pH, O$_2$) triples, the clean dataset contained 118 rows from Cycle 5. The temperature axis was linearly rescaled from the Norwegian cold-water range (10.5--14.6$^\circ$C) to the tropical target range (28.0--33.0$^\circ$C) using min-max normalization:
@@ -98,13 +105,13 @@ Three engineered features were added (Temp$^2$, pH$^2$, Temp$\times$pH). The tar
 
 \subsection{Per-Station Water Quality Models}
 
-The Pondsdata collection contains 74,759 records at 20-minute intervals from three Guntur pond stations: Station 1 (murrel, 30,021 rows), Station 2 (catla, 31,696 rows), and Station 3 (multispecies, 30,926 rows). Each record includes 7 water quality parameters: temperature, pH, dissolved oxygen, ammonia, turbidity, nitrate, and manganese.
+The Pondsdata collection contains 74,759 records at 20-minute intervals from three Guntur pond stations: Station 1 (murrel, $\sim$30k rows), Station 2 (catla, $\sim$31.7k rows), and Station 3 (multispecies, $\sim$30.9k rows, retained as a legacy/fallback model). The deployed prediction stations are Station~1 (murrel), Station~2 (catla), and Station~4 (mud crab, \textit{Scylla} spp.). Because no public mud-crab time-series exists, Station~4's dataset was self-constructed: 6,705 real external water-quality rows (4,552 Bangladesh crustacean-pond records + 2,153 Indonesia fishpond records) anchored a 14,999-row frame completed by a generated diurnal walk, with species bands pH 7.0--8.4, DO 4--8 mg/L, ammonia $<$0.4 mg/L, and turbidity 10--80 NTU. Each record includes 7 water quality parameters: temperature, pH, dissolved oxygen, ammonia, turbidity, nitrate, and manganese.
 
 The cleaning pipeline normalizes column aliases, clips values outside physiological limits, replaces sensor disconnect sentinels with NaN, drops incomplete rows, and interpolates gaps up to 1 hour. A total of 29 features were engineered: 7 raw parameters, lag features (lag1/3/6 for DO, ammonia, pH, temperature, turbidity), rolling statistics (3/6-reading means and standard deviations), trend features, interaction features (DO/temperature ratio, ammonia/DO risk), and temporal features (hour, is\_daytime, month). Targets were next-reading values (20 minutes ahead) for six parameters.
 
-Six models were trained (3 stations $\times$ 2 architectures). The Random Forest uses a MultiOutputRegressor with 200 trees, max depth 12, min samples per leaf 3. The LSTM uses 6-timestep sequences (2 hours) with 7 features per timestep, two LSTM layers (128 and 64 units) with dropout (0.2), a dense layer (64, ReLU), and 6 output targets, trained with Adam optimizer, MSE loss, and early stopping (patience 20). An 80/20 time-ordered split preserves temporal ordering.
+Eight deployed models cover the presented stations: RF + shallow neural network + LSTM for stations 1 and 2, and RF + LSTM for station 4 (the mud-crab frame skips the NN variant). The Random Forest uses a MultiOutputRegressor with 200 trees, max depth 12, min samples per leaf 3. The LSTM uses 6-timestep sequences (2 hours) with 7 features per timestep, two LSTM layers (128 and 64 units) with dropout (0.2), a dense layer (64, ReLU), and 6 output targets, trained with Adam optimizer, MSE loss, and early stopping (patience 20). An 80/20 time-ordered split preserves temporal ordering.
 
-The scenario prediction cascade (Algorithm~\ref{alg:cascade}) follows a priority path: LSTM $\to$ Random Forest $\to$ physics-based rules, enabling graceful degradation when ML models are unavailable.
+The scenario prediction cascade (Algorithm~\ref{alg:cascade}) follows a priority path: LSTM $\to$ Random Forest $\to$ physics-based rules, enabling graceful degradation when ML models are unavailable. Critically, the seven direct parameter offsets (pH, temperature, dissolved oxygen, ammonia, turbidity, nitrate, manganese) are applied to the pond state \emph{before} model inference---the adjusted vector, not the raw state, is what the regressor projects. An earlier implementation passed adjustments only to the rules fallback, which produced identical predictions regardless of scenario inputs; this was corrected so every slider moves the model output. The explicit station selected in the app is resolved from the request (preferring the chosen station over the pond's embedded id), and a real-data station takes precedence over the synthetic-trained tropical species models, which still serve non-station species.
 
 \begin{algorithm}[!t]
 \caption{Scenario Prediction Cascade}
@@ -159,11 +166,27 @@ The fish behavior predictor computes a composite stress index [0, 1] from the cu
 \label{fig:stress_weights}
 \end{figure}
 
-\subsection{Species-Aware Risk Assessment and Readiness Scoring}
+\subsection{Derived Toxic Unionized Ammonia}
 
-Risk assessment is species-aware, with optimal ranges defined for six species (tilapia, catfish, carp, murrel, catla, multispecies). Tolerance bands are computed as 20\% (warning) and 40\% (critical) outside each species' optimal range for pH, temperature, DO, ammonia, and turbidity.
+Because unionized NH$_3$---not total ammonia---is the gill-crossing toxic form, and because its fraction of total ammonia nitrogen (TAN) varies sharply with pH and temperature, the backend derives toxic ammonia per reading using Emerson equilibrium chemistry \cite{emerson1975}:
 
-The farm readiness score (0--100) uses weighted parameters: DO (30\%), ammonia (20\%), pH (20\%), temperature (15\%), turbidity (10\%), nitrite (5\%). Each parameter is scored against species-specific thresholds (low=100, medium=60, high=20). A trend penalty (up to 15 points) is applied when recent readings indicate deterioration (ammonia rising +5, DO falling +5, turbidity rising past 60 NTU +3, pH drifting past 8.5 +2). A stability bonus (up to 10 points) is applied when parameters remain within acceptable ranges. The final score is $S = \text{clamp}(S_{\text{base}} - S_{\text{trend}} + S_{\text{stab}}, 0, 100)$.
+\begin{equation}
+    \text{pKa}(T) = 0.09018 + \frac{2729.92}{T(\text{K})}, \qquad
+    f_{\text{NH}_3} = \frac{1}{1 + 10^{\text{pKa} - \text{pH}}}
+\end{equation}
+\begin{equation}
+    \text{NH}_3\,[\text{mg/L}] = \text{TAN}\,[\text{mg/L}] \times f_{\text{NH}_3}
+\end{equation}
+
+The farmer enters a weekly TAN test-kit value through the app (stored on the pond profile with a timestamp); every subsequent live reading carries a derived \texttt{toxicAmmonia} with its TAN provenance. This feeds the critical-alert path (per-pond configurable \texttt{nh3MaxMgL}, default 0.05 mg/L), the readiness checklist (\texttt{ammonia\_tested} item), and the advisor context. The same TAN is roughly an order of magnitude more toxic at 28$^\circ$C/pH 8.0 than at 25$^\circ$C/pH 7.0---converting a weekly strip value into a continuous toxicity signal without new hardware. The system is explicit that TAN is entered, not measured: chemistry supplies the toxic fraction only.
+
+\subsection{Species-Aware Risk Assessment, Simulation, and Readiness Scoring}
+
+Risk assessment is species-aware. The deployed selection covers the four real-data species profiles (murrel, catla, multispecies composite, mud crab), with ten additional tropical-species RF models for non-station species. Tolerance bands are computed as 20\% (warning) and 40\% (critical) outside each species' optimal range for pH, temperature, DO, ammonia, and turbidity.
+
+A real-time species simulation layer classifies the pond's behavioral state (healthy / stress / critical) from the live reading vector---all five measured parameters (DO, pH, temperature, ammonia, turbidity) drive the classifier, so parameter changes move the visualized creature state in the app's tank view.
+
+The farm readiness score (0--100) is a weighted composite: water quality 40\% (per-parameter scores against species bands weighted DO 30 / ammonia 20 / pH 20 / temperature 15 / turbidity 10 / nitrite 5, with derived toxic NH$_3$ taking the ammonia slot when present), sensor health 20\%, connectivity 15\%, configuration completeness 15\%, and parameter stability 10\%.
 
 \subsection{Backend, AI Advisor, and Mobile Application}
 
