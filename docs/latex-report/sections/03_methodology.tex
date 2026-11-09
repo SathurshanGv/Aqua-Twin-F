@@ -19,24 +19,23 @@ The AquaTwin platform follows an edge-to-cloud pipeline (Fig.~\ref{fig:architect
     arrow/.style={->,>=stealth,thick}
 ]
 \node[box] (esp) {ESP32\\Sensors};
-\node[box, right=0.3cm of esp] (mqtt) {MQTT\\Broker};
-\node[mlbox, right=0.3cm of mqtt] (ml) {ML Engine};
-\node[box, right=0.3cm of ml] (ui) {React Native\\UI};
+\node[box, right=0.3cm of esp] (transport) {ThingSpeak +\\Redis queue};
+\node[mlbox, right=0.3cm of transport] (gw) {Aquavolt\\Gateway\\10 gates};
+\node[box, right=0.3cm of gw] (ui) {React Native\\UI};
 
-\node[backendbox, below=0.5cm of ml] (firebase) {Firebase (Auth, Firestore)};
-\node[backendbox, below=0.05cm of firebase] (mongo) {MongoDB (Scenarios)};
+\node[backendbox, below=0.5cm of gw] (mongo) {MongoDB (Readings, Profiles)};
 \node[backendbox, below=0.05cm of mongo] (python) {Python Bridge (ML)};
 \node[backendbox, below=0.05cm of python] (gemini) {Gemini AI Advisor};
-\node[backendbox, below=0.05cm of gemini] (redis) {Redis + Socket.io};
+\node[backendbox, below=0.05cm of gemini] (redis) {Socket.io Real-time};
 
-\node[draw, dashed, rounded corners, fit=(firebase)(redis), inner sep=0.1cm, label=below:\scriptsize Node.js/Express Backend] {};
+\node[draw, dashed, rounded corners, fit=(mongo)(redis), inner sep=0.1cm, label=below:\scriptsize Node.js/Express Backend] {};
 
-\draw[arrow] (esp) -- (mqtt);
-\draw[arrow] (mqtt) -- (ml);
-\draw[arrow] (ml) -- (ui);
-\draw[arrow] (ml) -- (firebase);
+\draw[arrow] (esp) -- (transport);
+\draw[arrow] (transport) -- (gw);
+\draw[arrow] (gw) -- (ui);
+\draw[arrow] (gw) -- (mongo);
 \end{tikzpicture}
-\caption{AquaTwin system architecture: edge-to-cloud data pipeline.}
+\caption{AquaTwin system architecture: edge-to-cloud pipeline with validation gateway stage.}
 \label{fig:architecture}
 \end{figure}
 
