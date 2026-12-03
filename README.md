@@ -231,6 +231,9 @@ IoT Sensor Data (ThingSpeak MQTT) ↓ Data Ingestion (MQTT Subscribe) ↓ Dissol
 - Pond Image Upload and Disease Detection
 - Advanced Data Visualization Dashboard
 
+<img width="2752" height="1536" alt="Gemini_Generated_Image_kffhbtkffhbtkffh" src="https://github.com/user-attachments/assets/f94a4324-dfbd-4542-b44d-cda9156dd9ef" />
+
+
 ## Repository Structure
 
 ```
